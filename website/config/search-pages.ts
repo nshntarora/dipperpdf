@@ -960,8 +960,8 @@ export const SEARCH_PAGES: SearchPage[] = [
     "title": "Extract text from a PDF on your Mac | DipperPDF",
     "h1": "Extract text from a PDF on your Mac",
     "query": "extract text from pdf mac",
-    "description": "Exports the existing selectable text in page order. Process PDFs locally on Mac without uploads. Free and open source; save a separate result.",
-    "intro": "To extract text from a PDF on a Mac, open Extract Text in DipperPDF and save the document’s existing selectable text as a plain text file. Processing stays on your Mac without uploads. This tool exports a text layer; it does not recognize words in scanned images.",
+    "description": "Extract PDF text on Mac: copy a passage in Preview or export selectable text as a UTF-8 .txt file with DipperPDF. Work offline and understand scan limits.",
+    "intro": "To extract text from a PDF on a Mac, copy a passage in Preview or use Extract Text in DipperPDF to export the document’s existing selectable text as a plain text file. DipperPDF works offline without uploads. It exports an existing text layer; it does not recognize words in scanned images.",
     "sections": [
       {
         "heading": "When you need this",
@@ -970,7 +970,25 @@ export const SEARCH_PAGES: SearchPage[] = [
         ]
       },
       {
-        "heading": "How to do it in DipperPDF",
+        "heading": "Copy a passage in Preview or export a text file?",
+        "paragraphs": [
+          "For a quotation or a few paragraphs, Preview can copy text directly into another document without installing another app. Use DipperPDF when you want the available text from the whole PDF in one plain text file. Neither choice preserves the PDF’s page layout in the pasted or exported words."
+        ],
+        "steps": [
+          "Open the PDF in Preview and choose Tools > Text Selection.",
+          "Drag across the passage you need, then choose Edit > Copy.",
+          "Paste into your notes or text editor and compare the wording with the PDF.",
+          "For a narrow column, hold Option while selecting the text in Preview, then copy and check the pasted order."
+        ],
+        "sources": [
+          {
+            "label": "Apple: select and copy PDF text in Preview",
+            "url": "https://support.apple.com/guide/preview/prvw1020/mac"
+          }
+        ]
+      },
+      {
+        "heading": "Export a PDF to a .txt file in DipperPDF",
         "paragraphs": [
           "Download the DMG from GitHub Releases, open it, drag DipperPDF into Applications, and launch the app from there. The app’s README specifies macOS 14 or later. Downloading the app requires a connection, but the PDF operation works offline once the app is installed. You do not need an account, subscription, trial, or paid upgrade to use the tool."
         ],
@@ -979,6 +997,12 @@ export const SEARCH_PAGES: SearchPage[] = [
           "Click Extract Text to prepare the plain text result.",
           "Read the text preview and check the reading order against the PDF.",
           "Choose Save Text… and save the separate UTF-8 .txt file."
+        ],
+        "links": [
+          {
+            "label": "Extract Text controls and output preview, with a screenshot",
+            "href": "/docs/extract-text"
+          }
         ]
       },
       {
@@ -1009,7 +1033,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       {
         "heading": "If the document needs another operation",
         "paragraphs": [
-          "If another operation is needed, save this result and import that saved copy into the next tool. There is no automatic chain of tasks here. Make the order deliberate: changing the page count or sequence can change which pages a later range refers to. When an input is encrypted, use Unlock PDF first with the password and permissions required by the document, then work with the authorized unencrypted copy."
+          "The extracted .txt file is for use in a text editor; the PDF tools need a PDF input. If you need to extract only certain pages’ text, first save those pages with Extract Pages, then open that PDF in Extract Text. For an encrypted source, use Unlock PDF first with the password and permissions required by the document, then extract from the authorized unencrypted copy."
         ]
       }
     ],
@@ -1017,6 +1041,10 @@ export const SEARCH_PAGES: SearchPage[] = [
       {
         "q": "Can it read a scanned PDF?",
         "a": "Only if that PDF already has selectable text. DipperPDF does not add OCR to an image-only scan."
+      },
+      {
+        "q": "Why are some pages missing from the extracted text?",
+        "a": "A PDF can mix pages with selectable text and image-only scans. DipperPDF exports the text it finds but does not transcribe the scanned pages or insert missing-page warnings in the text file. Compare the result with every source page. If no page has selectable text, the tool reports that it could not find text instead of saving an empty file."
       },
       {
         "q": "Does this operation upload my document?",
