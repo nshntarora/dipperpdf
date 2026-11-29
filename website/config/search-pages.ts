@@ -1613,7 +1613,7 @@ export const SEARCH_PAGES: SearchPage[] = [
     "title": "Compare PDF text on your Mac | DipperPDF",
     "h1": "Compare PDF text on your Mac",
     "query": "compare pdf text on mac",
-    "description": "Compares selectable text in numbered page pairs. Process PDFs locally on Mac without uploads. Free and open source; save a separate result.",
+    "description": "Compare two PDFs on Mac and save a text-change report. Learn the added, removed, and unchanged markers, missing-text warnings, and visual comparison limits.",
     "intro": "To compare PDF text on a Mac, open Compare PDF in DipperPDF, add the original and revised documents, and save a report of selectable-text changes. Processing stays local without uploads. Pages are paired by number; the report identifies added and removed lines, not visual changes to images or layout.",
     "sections": [
       {
@@ -1627,11 +1627,17 @@ export const SEARCH_PAGES: SearchPage[] = [
         "paragraphs": [
           "Download the DMG from GitHub Releases, open it, drag DipperPDF into Applications, and launch the app from there. The app’s README specifies macOS 14 or later. Downloading the app requires a connection, but the PDF operation works offline once the app is installed. You do not need an account, subscription, trial, or paid upgrade to use the tool."
         ],
+        "links": [
+          {
+            "label": "Compare PDF controls and report instructions",
+            "href": "/docs/compare-pdf"
+          }
+        ],
         "steps": [
-          "Choose Compare PDF and add the original first, then the revised PDF.",
-          "Check their roles; use Swap original and revised if needed.",
+          "Choose Compare PDF and open the original PDF. Click Add PDFs… or drop the revised PDF into the input area. Exactly two PDFs are required.",
+          "Check the Original and Revised labels; use Swap original and revised if needed. To replace an input, remove it with its minus button before adding the replacement.",
           "Click Compare PDF and review the changed page pairs, added lines, removed lines, and missing-text notices.",
-          "Use Save PDF… to save the separate comparison report."
+          "Use the preview arrows to read the report, then choose Save PDF… to save it separately. Swapping or replacing inputs clears the prepared report; compare again before saving."
         ]
       },
       {
@@ -1641,9 +1647,11 @@ export const SEARCH_PAGES: SearchPage[] = [
         ]
       },
       {
-        "heading": "A worked example",
+        "heading": "Read a PDF comparison report: a worked example",
         "paragraphs": [
-          "Suppose two contract drafts have the same page count and one clause changes on page three. Add the earlier version as Original and the later one as Revised. Prepare the report and read the removed and added lines for that page pair. Return to the actual PDFs to assess the change in context. If a diagram changed without its text changing, inspect it visually because the text report will not cover that difference."
+          "Suppose page 3 of the original says “Payment is due in 30 days.” on one selectable-text line, and the revision changes only that line to “Payment is due in 45 days.” Under Page 3, the report shows “− Payment is due in 30 days.” and “+ Payment is due in 45 days.” Unchanged lines carry “=”. This replacement counts as one removed line and one added line, rather than one changed word.",
+          "The summary counts page pairs that differ, added lines, removed lines, and page pairs needing review for missing selectable text. A report can span more sheets than either input: its Page 3 heading refers to the source page pair, not necessarily the third sheet of the report. Extra pages at the end are reported as added or removed. An inserted page near the beginning shifts later pairs; matching sections are not automatically realigned.",
+          "“No selectable-text changes.” means the extracted text lines match for that pair. It does not certify identical PDFs. Review images and layout in the originals, and check every missing-text warning. If both pages lack selectable text, the report says equality cannot be determined."
         ]
       },
       {
@@ -1670,6 +1678,10 @@ export const SEARCH_PAGES: SearchPage[] = [
       {
         "q": "Does it compare images and formatting?",
         "a": "No. Compare PDF reports changes to selectable text. Images, formatting, and metadata need separate review."
+      },
+      {
+        "q": "Can I compare scanned PDFs or a report with scanned pages?",
+        "a": "Compare PDF needs selectable text. Image-only pages are flagged for review, even when both versions lack text. A mixed document can have comparable text pages and scanned pages that still need review. Images within a page are not compared even if that page also contains selectable words. DipperPDF does not provide OCR."
       },
       {
         "q": "Does this operation upload my document?",
