@@ -4,7 +4,7 @@ export const toc = [{"id": "your-documents", "label": "Your documents", "level":
 
 # Privacy & data
 
-DipperPDF's native app processes your documents locally. It does not use external PDF services, accounts, analytics, or network access.
+DipperPDF's native app processes your documents locally. It needs no external PDF services or accounts. Release builds can send anonymous usage events to PostHog; every PDF tool remains usable offline.
 
 <DocsTableOfContents entries={toc} />
 
@@ -22,7 +22,9 @@ The password field clears after successful preparation and when you leave the to
 
 ## The website
 
-The website is separate from the native app and does not accept PDF uploads. Its deployment can enable PostHog analytics for website page views and download clicks. That website setting does not add tracking to the Mac app or send it your PDFs.
+The website is separate from the native app and does not accept PDF uploads. Its deployment can enable PostHog analytics for website page views and download clicks. Download clicks measure intent, not completed downloads. The Mac app separately reports launches, tool opens, successful preparations, and successful saves using a random installation identifier, app version, platform, and tool name. It never sends PDF data, filenames, paths, passwords, or error messages. Person profiles and location enrichment are disabled, although the analytics provider receives the network IP address in transit.
+
+Turn off **DipperPDF → Share Anonymous Usage** in the app menu to stop sending events and clear the local identifier. Previously sent events remain with the provider. Turning sharing back on creates a new identifier. Website visitors and app installations are not linked.
 
 ## Before sharing a result
 

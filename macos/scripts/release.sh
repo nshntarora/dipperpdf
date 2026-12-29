@@ -10,6 +10,7 @@ VERSION must be three numbers, e.g. 1.0.0 (the Git tag is v1.0.0).
 --build-only creates local artifacts without contacting GitHub or publishing.
 
 Optional environment:
+  NEXT_PUBLIC_ANALYTICS_KEY PostHog public project token (optional; enables analytics)
   DIPPER_BUILD_NUMBER       Positive integer bundle build number (default: 1)
   DIPPER_SIGNING_IDENTITY   Developer ID Application certificate name
   DIPPER_NOTARY_PROFILE     notarytool Keychain profile (required with identity)
@@ -74,11 +75,17 @@ app="$derived_data/Build/Products/Release/DipperPDF.app"
 dmg="$release_dir/DipperPDF.dmg"
 printf 'Building DipperPDF %s (%s) into %s\n' "$version" "$build_number" "$release_dir"
 
+# Keep the public ingestion token out of command arguments and build logs.
+analytics_config="$release_dir/Analytics.xcconfig"
+analytics_key="${NEXT_PUBLIC_ANALYTICS_KEY:-}"
+[[ "$analytics_key" =~ ^[a-zA-Z0-9_]*$ ]] || fail 'Invalid PostHog project token.'
+printf 'DIPPER_ANALYTICS_KEY = %s\n' "$analytics_key" > "$analytics_config"
+trap 'rm -f "$analytics_config"' EXIT
 signing_settings=("CODE_SIGN_IDENTITY=$identity")
 if [[ "$identity" != '-' ]]; then
   signing_settings+=("OTHER_CODE_SIGN_FLAGS=--timestamp")
 fi
-xcodebuild -project DipperPDF.xcodeproj -scheme DipperPDF \
+xcodebuild -quiet -xcconfig "$analytics_config" -project DipperPDF.xcodeproj -scheme DipperPDF \
   -configuration Release -destination 'generic/platform=macOS' \
   -derivedDataPath "$derived_data" \
   'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO \
@@ -86,6 +93,7 @@ xcodebuild -project DipperPDF.xcodeproj -scheme DipperPDF \
   "${signing_settings[@]}" build
 
 plist="$app/Contents/Info.plist"
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :DipperAnalyticsKey' "$plist")" == "$analytics_key" ]] || fail 'Built app analytics configuration does not match the release.'
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" == "$version" ]] || fail 'Built app version does not match the release.'
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")" == "$build_number" ]] || fail 'Built app build number does not match the release.'
 for architecture in arm64 x86_64; do

@@ -4,7 +4,7 @@
 
 A native, offline macOS app for everyday PDF tasks. Your documents stay on your Mac, and every tool saves a separate output file so your originals remain unchanged. This README covers the native app; see the [repository README](../README.md) for the complete project overview and [website documentation](../website/README.md) for the companion site.
 
-Built with Swift 6, SwiftUI, AppKit, PDFKit, and Quartz. Requires **macOS 14+** to run and full **Xcode 16+** to build. No external packages, accounts, analytics, or PDF services.
+Built with Swift 6, SwiftUI, AppKit, PDFKit, and Quartz. Requires **macOS 14+** to run and full **Xcode 16+** to build. No external packages, accounts, or PDF services. Release builds can send anonymous usage events to PostHog; PDF processing always works offline.
 
 ## Tools
 
@@ -168,3 +168,30 @@ Use `DipperPDFTests/Support/PDFTestCase.swift` for generated fixtures and isolat
 In restricted environments, Swift macro subprocesses may need the build-command-only override `OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -disable-sandbox'`. Do not persist it in project settings; it does not disable the application's sandbox.
 
 Native dialogs, drag/drop, keyboard focus, VoiceOver, rendering, and window behavior require UI tests or a hands-on Mac pass. Unit tests do not validate the complete interface.
+
+## Anonymous usage analytics
+
+The manual **macOS Release Build** GitHub workflow builds a universal DMG using
+`NEXT_PUBLIC_ANALYTICS_KEY` from repository secrets. It uploads build artifacts;
+it does not publish a release. Local release builds can supply the same environment
+variable to `./scripts/release.sh VERSION --build-only`. Missing keys disable
+analytics. Debug builds (including tests and previews) never use the bundled key.
+The public PostHog ingestion token is embedded in the Release app, not a private
+PostHog API credential. The ingestion host is `https://us.i.posthog.com`, matching
+the website's US PostHog project.
+
+Events are `mac_app_first_opened` (first configured launch attempt per app settings store),
+`mac_app_launched`, `mac_tool_opened`, `mac_tool_prepared`, and `mac_tool_saved`.
+They contain a random installation UUID, app version, platform, and tool identifier
+where applicable. They never include filenames, paths, PDF contents, passwords,
+settings, or error messages. Person profiles and GeoIP enrichment are disabled.
+PostHog still receives the connection's IP address in transit. Delivery is best
+effort, bounded in memory, and discarded on failure; counts can underreport offline
+use. First open measures an activation, not a completed download. The website's
+`mac_download_clicked` event measures clicks; downloads initiated directly on GitHub
+are outside that event's coverage.
+
+Uncheck **DipperPDF → Share Anonymous Usage** to stop sending events, cancel pending
+requests, and remove the local analytics ID. Turning sharing back on creates a new
+ID. Previously ingested events are not deleted. No app identity is linked to website
+visitors. PDF tools need no network connection and never wait for analytics.

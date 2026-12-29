@@ -220,7 +220,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -320,7 +320,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -412,7 +412,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -515,7 +515,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -620,7 +620,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -720,7 +720,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -795,7 +795,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -915,7 +915,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1021,7 +1021,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1124,7 +1124,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1212,7 +1212,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1319,7 +1319,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1424,7 +1424,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1523,7 +1523,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1598,7 +1598,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1685,7 +1685,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1785,7 +1785,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       },
       {
         "q": "Does this operation upload my document?",
-        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app has no account or in-app tracking. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
+        "a": "No. DipperPDF processes PDFs on your Mac and works offline. The native app needs no account. Anonymous usage sharing can be turned off in the app menu. Downloading the DMG and opening this website require internet access; those are separate from processing your document."
       },
       {
         "q": "Will my original file change?",
@@ -1807,7 +1807,7 @@ export const SEARCH_PAGES: SearchPage[] = [
         "heading": "The difference is the file workflow",
         "paragraphs": [
           "This comparison covers the iLovePDF website. Its security page describes uploaded files and cloud processing; that is a different workflow from opening a local document in DipperPDF. The same site also links a desktop product, so the website comparison should not be read as a claim about every iLovePDF app.",
-          "If your requirement is that the source PDF never be uploaded for processing, choose an operation that runs locally. In DipperPDF, the PDF processing engine runs on the Mac. No account is needed, and there is no in-app tracking. Those facts concern the native toolkit; downloading the app and browsing a website are separate activities."
+          "If your requirement is that the source PDF never be uploaded for processing, choose an operation that runs locally. In DipperPDF, the PDF processing engine runs on the Mac. No account is needed, and anonymous usage sharing can be turned off in the app menu. Those facts concern the native toolkit; downloading the app and browsing a website are separate activities."
         ],
         "sources": [
           {
@@ -1918,7 +1918,7 @@ export const SEARCH_PAGES: SearchPage[] = [
         "heading": "Compare the web workflow with an installed app",
         "paragraphs": [
           "Smallpdf’s current merge page instructs users to upload files and describes cloud-based processing. It also points to a Windows app for offline work. DipperPDF supplies a native Mac workflow, so the distinction is where this particular operation runs, not a blanket assertion that Smallpdf never has offline options.",
-          "A no-upload requirement is easiest to assess at the operation level. In DipperPDF, open the document from your Mac and prepare the result locally. You can disconnect after installation and still use the tools. The native app needs no login or in-app tracking. A website’s privacy policy and a local processing boundary answer different questions."
+          "A no-upload requirement is easiest to assess at the operation level. In DipperPDF, open the document from your Mac and prepare the result locally. You can disconnect after installation and still use the tools. The native app needs no login, and anonymous usage sharing can be turned off in the app menu. A website’s privacy policy and a local processing boundary answer different questions."
         ],
         "sources": [
           {
@@ -2363,7 +2363,7 @@ export const SEARCH_PAGES: SearchPage[] = [
       {
         "heading": "What no upload does and does not tell you",
         "paragraphs": [
-          "DipperPDF processes the document on your Mac, with no account or in-app tracking, and works offline after installation. The source code is public so the processing boundary can be checked. Downloading the app and browsing this website still require internet access; those activities are separate from processing your file.",
+          "DipperPDF processes the document on your Mac, with no account and optional anonymous usage sharing, and works offline after installation. The source code is public so the processing boundary can be checked. Downloading the app and browsing this website still require internet access; those activities are separate from processing your file.",
           "Local processing does not make every output suitable for every purpose. Keep signed originals, inspect rewritten files, and verify that the tool covers the required job. If you need OCR, Office conversion, page-text editing, signing, or form filling, choose an application that implements it. A no-upload workflow is useful only when it also produces the right result."
         ],
         "links": [
@@ -2389,7 +2389,7 @@ export const SEARCH_PAGES: SearchPage[] = [
         "heading": "Install the native app once",
         "paragraphs": [
           "Download DipperPDF.dmg from the latest GitHub Release. Open the disk image, drag DipperPDF into Applications, and launch the app from Applications. The app is free and open source, with no subscription, trial, or paid upgrade. Consult the actual release notes for signing information rather than assuming a status from the fact that a DMG exists.",
-          "Choose a PDF tool and open the document from your Mac. You can use the installed operations without a network connection. This website is an information and download site, not a browser PDF processor. The app has no account or in-app tracking; the website has a separate optional analytics policy described on its privacy pages."
+          "Choose a PDF tool and open the document from your Mac. You can use the installed operations without a network connection. This website is an information and download site, not a browser PDF processor. The app needs no account and offers optional anonymous usage sharing; the website has a separate optional analytics policy described on its privacy pages."
         ]
       },
       {

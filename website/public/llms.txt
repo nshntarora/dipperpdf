@@ -1,6 +1,6 @@
 # DipperPDF
 
-> Free, open-source PDF toolkit that runs natively on a Mac. All PDF processing stays on the Mac, with no uploads, account, or in-app tracking. The installed app works offline.
+> Free, open-source PDF toolkit that runs natively on a Mac. All PDF processing stays on the Mac, with no document uploads or account. Anonymous usage sharing can be turned off in the app menu. The installed app works offline.
 
 Results are saved separately; imported originals remain unchanged. Price: $0, with no subscription, trial, or paid upgrade. The repository specifies macOS 14 or later. Downloading the app requires internet access.
 

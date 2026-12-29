@@ -50,7 +50,7 @@ final class SplitModel: ToolModel {
     override func save() {
         guard !busy, !outputs.isEmpty, let file = files.first, let folder = chooseFolder() else { return }
         let outputs = outputs
-        run(stage: "Saving PDFs…") {
+        run(stage: "Saving PDFs…", kind: .save) {
             let destination = try await PDFEngine.shared.saveSplit(outputs, in: folder,
                 name: file.url.deletingPathExtension().lastPathComponent + "-split", sources: [file.url]) { value in
                 await self.report(value)

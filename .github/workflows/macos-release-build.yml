@@ -1,0 +1,32 @@
+name: macOS Release Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: App version (for example 1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build universal app and DMG
+        working-directory: macos
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          NEXT_PUBLIC_ANALYTICS_KEY: ${{ secrets.NEXT_PUBLIC_ANALYTICS_KEY }}
+        run: ./scripts/release.sh "$RELEASE_VERSION" --build-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DipperPDF-macOS
+          path: |
+            macos/build/releases/*/DipperPDF.dmg
+            macos/build/releases/*/DipperPDF.dmg.sha256
+          if-no-files-found: error

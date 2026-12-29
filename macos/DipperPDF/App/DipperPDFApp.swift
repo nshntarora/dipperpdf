@@ -5,6 +5,7 @@ import Foundation
 @main
 struct DipperPDFApp: App {
     @NSApplicationDelegateAdaptor(DipperAppDelegate.self) private var appDelegate
+    @AppStorage(Analytics.enabledKey) private var shareAnonymousUsage = true
     @FocusedValue(\.selectAllPages) private var selectAllPages
     var body: some Scene {
         WindowGroup {
@@ -16,6 +17,13 @@ struct DipperPDFApp: App {
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button("About DipperPDF") { appDelegate.showAboutPanel() }
+            }
+            CommandGroup(after: .appInfo) {
+                Toggle("Share Anonymous Usage", isOn: Binding(
+                    get: { shareAnonymousUsage },
+                    set: { shareAnonymousUsage = $0; Analytics.shared.setEnabled($0) }
+                ))
+                .help("Share app and tool usage with PostHog. Never shares PDFs, filenames, or passwords.")
             }
             CommandGroup(after: .pasteboard) {
                 Button("Select All Pages") { selectAllPages?() }
@@ -30,6 +38,7 @@ private final class DipperAppDelegate: NSObject, NSApplicationDelegate {
     private var aboutPanel: NSPanel?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Analytics.shared.recordLaunch()
         // Use this build's bundled artwork even when the Dock has cached an older icon.
         guard let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
               let icon = NSImage(contentsOf: url) else { return }
@@ -87,7 +96,7 @@ private struct DipperAboutView: View {
             VStack(alignment: .leading, spacing: 12) {
                 aboutDetail("lock.fill", title: "Your PDFs stay private", detail: "Files are processed locally and are never uploaded.")
                 aboutDetail("doc.on.doc", title: "Originals stay protected", detail: "Every tool saves a separate output file.")
-                aboutDetail("person.crop.circle.badge.checkmark", title: "No account required", detail: "DipperPDF is free, offline, and open source.")
+                aboutDetail("person.crop.circle.badge.checkmark", title: "Anonymous usage is optional", detail: "Turn off PostHog usage sharing with Share Anonymous Usage in the app menu.")
             }
             .padding(18)
             .toolSurface()

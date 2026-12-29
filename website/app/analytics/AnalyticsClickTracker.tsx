@@ -24,6 +24,12 @@ export function AnalyticsClickTracker() {
 
       const cta = link.closest<HTMLElement>("[data-analytics-cta]");
       if (cta) {
+        if (cta.dataset.analyticsCta === "download_mac_app") {
+          analytics.capture(AnalyticsEvents.MAC_DOWNLOAD_CLICKED, {
+            platform: "macos",
+            location: cta.dataset.analyticsLocation,
+          });
+        }
         analytics.capture(AnalyticsEvents.CTA_CLICKED, {
           cta_name: cta.dataset.analyticsCta,
           location: cta.dataset.analyticsLocation,

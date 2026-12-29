@@ -38,8 +38,20 @@ export default function PrivacyPage() {
         PostHog to understand general website traffic and selected marketing
         interactions such as CTA and navigation clicks. We configure it for
         page views and explicit events, with autocapture and session recording
-        disabled; it does not track how you use the Mac app or process your
-        PDFs.
+        disabled; it does not process your PDFs.
+      </p>
+
+      <p>
+        Configured Mac release builds separately send anonymous usage events to
+        PostHog: first launch, launches, tool opens, successful preparations, and
+        successful saves. Events contain a random installation identifier, app
+        version, platform, and tool name. They exclude document contents,
+        filenames, paths, passwords, and error messages. Person profiles and
+        location enrichment are disabled; PostHog receives your network IP
+        address in transit. App identifiers are not linked to website visitors.
+        Turn off DipperPDF → Share Anonymous Usage in the app menu to stop
+        sending events and clear the local identifier. Reenabling creates a new
+        identifier; previously received events are not deleted.
       </p>
 
       <h2>3. How we use information</h2>
@@ -47,15 +59,15 @@ export default function PrivacyPage() {
       <ul>
         <li>respond to support requests and feedback;</li>
         <li>operate, secure, and improve the website and Service;</li>
-        <li>understand aggregated website usage; and</li>
+        <li>understand aggregated website and app usage; and</li>
         <li>comply with legal obligations and enforce our agreements.</li>
       </ul>
 
       <h2>4. Sharing and disclosures</h2>
       <p>
         We do not sell your personal information. We may share information with
-        service providers that help host, secure, or analyze the website, with
-        professional advisers where necessary, or where disclosure is required
+        service providers that help host, secure, or analyze website and app usage,
+        with professional advisers where necessary, or where disclosure is required
         by law. Those providers process information under their own terms and
         privacy policies. We may also transfer information as part of a merger,
         acquisition, or transfer of our business, subject to applicable law.

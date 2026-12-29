@@ -15,6 +15,8 @@ class ToolModel: ObservableObject {
     @Published var progress = 0.0
     @Published var error: String?
     @Published var status: String?
+    enum Operation { case prepare, load, save }
+    var trackUsage: (Analytics.Event) -> Void = { _ in }
     private var job: Task<Void, Never>?
     let saveDestination: @MainActor (String) -> URL?
 
@@ -27,7 +29,7 @@ class ToolModel: ObservableObject {
 
     func invalidateResult() { result = nil; savedURL = nil; status = nil }
 
-    func run(stage: String = "Preparing result…", _ operation: @escaping @MainActor () async throws -> Void) {
+    func run(stage: String = "Preparing result…", kind: Operation = .prepare, _ operation: @escaping @MainActor () async throws -> Void) {
         guard !busy else { return }
         self.stage = stage
         busy = true
@@ -37,7 +39,12 @@ class ToolModel: ObservableObject {
         savedURL = nil
         job = Task {
             defer { busy = false; job = nil }
-            do { try await operation() }
+            do {
+                try await operation()
+                if Task.isCancelled { return }
+                if kind == .prepare, !self.preparedOutputs.isEmpty { self.trackUsage(.prepared) }
+                if kind == .save, self.savedURL != nil { self.trackUsage(.saved) }
+            }
             catch is CancellationError { status = "Cancelled. Your originals are unchanged." }
             catch { self.error = error.localizedDescription }
         }
@@ -47,7 +54,7 @@ class ToolModel: ObservableObject {
 
     func add(_ urls: [URL], multiple: Bool) {
         guard !urls.isEmpty else { return }
-        run(stage: "Loading PDFs…") {
+        run(stage: "Loading PDFs…", kind: .load) {
             var loaded: [PDFFile] = []
             var failures: [String] = []
             for url in multiple ? urls : Array(urls.prefix(1)) {
@@ -76,7 +83,7 @@ class ToolModel: ObservableObject {
     func save() {
         guard !busy, let result, let url = saveDestination(result.suggestedName) else { return }
         let sources = files.map(\.url)
-        run(stage: "Saving…") {
+        run(stage: "Saving…", kind: .save) {
             try await PDFEngine.shared.save(result, to: url, sources: sources)
             self.report(1)
             self.savedURL = url

@@ -4,7 +4,7 @@ Applies to `macos/`. Keep these instructions concise and update them when comman
 
 ## Project context
 
-DipperPDF is a native, offline macOS PDF utility with Compress, Merge, Rotate, Remove Pages, Extract Pages, Split PDF, Add Page Numbers, Reverse Pages, Edit PDF Metadata, Extract Text, Add Watermark, Crop PDF, Remove Annotations, Unlock PDF, Redact PDF, Repair PDF, and Compare PDF tools. It uses Swift 6, SwiftUI, AppKit, PDFKit, and Quartz, targets macOS 14+, and requires full Xcode 16+ selected as the developer toolchain. There are no external packages or services. Local builds use ad hoc signing; no developer account is required.
+DipperPDF is a native, offline macOS PDF utility with Compress, Merge, Rotate, Remove Pages, Extract Pages, Split PDF, Add Page Numbers, Reverse Pages, Edit PDF Metadata, Extract Text, Add Watermark, Crop PDF, Remove Annotations, Unlock PDF, Redact PDF, Repair PDF, and Compare PDF tools. It uses Swift 6, SwiftUI, AppKit, PDFKit, and Quartz, targets macOS 14+, and requires full Xcode 16+ selected as the developer toolchain. There are no external packages or PDF services. Optional release analytics use the PostHog capture API through `Core/Analytics.swift`; keep document processing independent of networking. Local builds use ad hoc signing; no developer account is required.
 
 ## Where to work
 
