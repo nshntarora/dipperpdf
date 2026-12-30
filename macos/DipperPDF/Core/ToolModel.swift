@@ -16,7 +16,7 @@ class ToolModel: ObservableObject {
     @Published var error: String?
     @Published var status: String?
     enum Operation { case prepare, load, save }
-    var trackUsage: (Analytics.Event) -> Void = { _ in }
+    var trackUsage: (Int) -> Void = { _ in }
     private var job: Task<Void, Never>?
     let saveDestination: @MainActor (String) -> URL?
 
@@ -37,13 +37,15 @@ class ToolModel: ObservableObject {
         error = nil
         status = nil
         savedURL = nil
+        let inputCount = files.count
         job = Task {
             defer { busy = false; job = nil }
             do {
                 try await operation()
                 if Task.isCancelled { return }
-                if kind == .prepare, !self.preparedOutputs.isEmpty { self.trackUsage(.prepared) }
-                if kind == .save, self.savedURL != nil { self.trackUsage(.saved) }
+                if kind == .prepare, inputCount > 0, !self.preparedOutputs.isEmpty {
+                    self.trackUsage(inputCount)
+                }
             }
             catch is CancellationError { status = "Cancelled. Your originals are unchanged." }
             catch { self.error = error.localizedDescription }

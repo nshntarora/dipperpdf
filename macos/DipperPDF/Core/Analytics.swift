@@ -3,18 +3,14 @@ import Foundation
 /// Deliberately accepts no document data, paths, error messages, or user properties.
 @MainActor
 final class Analytics {
-    enum Event: String {
-        case firstOpened = "mac_app_first_opened"
+    private enum Event: String {
         case launched = "mac_app_launched"
-        case toolOpened = "mac_tool_opened"
-        case prepared = "mac_tool_prepared"
-        case saved = "mac_tool_saved"
+        case filesProcessed = "mac_tool_files_processed"
     }
 
     static let shared = Analytics(apiKey: bundledKey)
     static let enabledKey = "shareAnonymousUsage"
     private static let installationKey = "analyticsInstallationID"
-    private static let firstOpenKey = "analyticsFirstOpenRecorded"
 
     private static var bundledKey: String {
         #if DEBUG
@@ -59,16 +55,16 @@ final class Analytics {
     }
 
     func recordLaunch() {
-        guard enabled, !apiKey.isEmpty else { return }
-        if !defaults.bool(forKey: Self.firstOpenKey) {
-            capture(.firstOpened)
-            defaults.set(true, forKey: Self.firstOpenKey)
-        }
         capture(.launched)
     }
 
+    func recordFilesProcessed(tool: String, count: Int) {
+        guard count > 0 else { return }
+        capture(.filesProcessed, tool: tool, fileCount: count)
+    }
+
     /// Best effort only: no disk queue, retries, or dependency on network availability.
-    func capture(_ event: Event, tool: String? = nil) {
+    private func capture(_ event: Event, tool: String? = nil, fileCount: Int? = nil) {
         guard enabled, !apiKey.isEmpty, tasks.count < 20 else { return }
         let installationID: String
         if let existing = defaults.string(forKey: Self.installationKey) {
@@ -86,6 +82,7 @@ final class Analytics {
             "app_version": version,
         ]
         if let tool { properties["tool"] = tool }
+        if let fileCount { properties["file_count"] = fileCount }
         var request = URLRequest(url: URL(string: "https://us.i.posthog.com/capture/")!)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")

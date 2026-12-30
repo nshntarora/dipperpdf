@@ -43,13 +43,14 @@ export default function PrivacyPage() {
 
       <p>
         Configured Mac release builds separately send anonymous usage events to
-        PostHog: first launch, launches, tool opens, successful preparations, and
-        successful saves. Events contain a random installation identifier, app
-        version, platform, and tool name. They exclude document contents,
-        filenames, paths, passwords, and error messages. Person profiles and
-        location enrichment are disabled; PostHog receives your network IP
+        PostHog: app opens and the number of input files processed by each tool
+        after successful preparation. Imports, tool navigation, saves, failures,
+        and cancellations do not send events. Events contain a random installation
+        identifier, app version, platform, tool name, and input file count. They
+        exclude document contents, filenames, paths, passwords, and error messages.
+        Person profiles and location enrichment are disabled; PostHog receives your network IP
         address in transit. App identifiers are not linked to website visitors.
-        Turn off DipperPDF → Share Anonymous Usage in the app menu to stop
+        Turn off DipperPDF → Share Analytics with DipperPDF in the app menu to stop
         sending events and clear the local identifier. Reenabling creates a new
         identifier; previously received events are not deleted.
       </p>

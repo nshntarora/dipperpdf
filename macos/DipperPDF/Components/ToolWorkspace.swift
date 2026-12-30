@@ -34,8 +34,9 @@ struct ToolWorkspace<Content: View>: View {
                 if !empty { reader.scrollTo("prepared-result", anchor: .top) }
             }
             .onAppear {
-                model.trackUsage = { [tool] event in Analytics.shared.capture(event, tool: tool.rawValue) }
-                Analytics.shared.capture(.toolOpened, tool: tool.rawValue)
+                model.trackUsage = { [tool] count in
+                    Analytics.shared.recordFilesProcessed(tool: tool.rawValue, count: count)
+                }
                 if !model.preparedOutputs.isEmpty { reader.scrollTo("prepared-result", anchor: .top) }
             }
             .onChange(of: model.savedURL) { _, url in

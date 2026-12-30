@@ -180,18 +180,21 @@ The public PostHog ingestion token is embedded in the Release app, not a private
 PostHog API credential. The ingestion host is `https://us.i.posthog.com`, matching
 the website's US PostHog project.
 
-Events are `mac_app_first_opened` (first configured launch attempt per app settings store),
-`mac_app_launched`, `mac_tool_opened`, `mac_tool_prepared`, and `mac_tool_saved`.
-They contain a random installation UUID, app version, platform, and tool identifier
-where applicable. They never include filenames, paths, PDF contents, passwords,
-settings, or error messages. Person profiles and GeoIP enrichment are disabled.
-PostHog still receives the connection's IP address in transit. Delivery is best
-effort, bounded in memory, and discarded on failure; counts can underreport offline
-use. First open measures an activation, not a completed download. The website's
+Events are `mac_app_launched` (once per app launch) and
+`mac_tool_files_processed` (once per successful tool preparation). The latter
+includes the tool identifier and `file_count`, the number of input PDFs processed:
+a merge of three PDFs counts as three; splitting one PDF into several outputs
+counts as one. Imports, tool navigation, settings, previews, saves, failures, and
+cancellations do not emit events. Reprocessing inputs counts as another use.
+Events also contain a random installation UUID, app version, and platform.
+They never include filenames, paths, PDF contents, passwords, settings, or error
+messages. Person profiles and GeoIP enrichment are disabled. PostHog still receives
+the connection's IP address in transit. Delivery is best effort, bounded in memory,
+and discarded on failure; counts can underreport offline use. The website's
 `mac_download_clicked` event measures clicks; downloads initiated directly on GitHub
 are outside that event's coverage.
 
-Uncheck **DipperPDF → Share Anonymous Usage** to stop sending events, cancel pending
+Uncheck **DipperPDF → Share Analytics with DipperPDF** to stop sending events, cancel pending
 requests, and remove the local analytics ID. Turning sharing back on creates a new
 ID. Previously ingested events are not deleted. No app identity is linked to website
 visitors. PDF tools need no network connection and never wait for analytics.

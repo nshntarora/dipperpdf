@@ -2,9 +2,10 @@ import XCTest
 @testable import DipperPDF
 
 final class ToolModelTests: PDFTestCase {
-    @MainActor func testUsageOnlyReportsSuccessfulPreparationAndSave() async throws {
+    @MainActor func testUsageOnlyReportsInputCountAfterSuccessfulPreparation() async throws {
         let model = ToolModel()
-        var events: [Analytics.Event] = []
+        model.files = try [makeFile("first.pdf"), makeFile("second.pdf")]
+        var events: [Int] = []
         model.trackUsage = { events.append($0) }
         model.run { model.result = PDFResult(data: Data(), suggestedName: "private.pdf") }
         await model.waitForCompletion()
@@ -16,7 +17,13 @@ final class ToolModelTests: PDFTestCase {
         await model.waitForCompletion()
         model.run(kind: .save) { model.savedURL = self.folder.appendingPathComponent("private.pdf") }
         await model.waitForCompletion()
-        XCTAssertEqual(events, [.prepared, .saved])
+        model.run { try Task.checkCancellation() }
+        model.cancel()
+        await model.waitForCompletion()
+        model.result = nil
+        model.run {}
+        await model.waitForCompletion()
+        XCTAssertEqual(events, [2])
     }
 
     @MainActor func testInitialState() {

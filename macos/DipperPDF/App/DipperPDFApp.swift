@@ -19,11 +19,11 @@ struct DipperPDFApp: App {
                 Button("About DipperPDF") { appDelegate.showAboutPanel() }
             }
             CommandGroup(after: .appInfo) {
-                Toggle("Share Anonymous Usage", isOn: Binding(
+                Toggle("Share Analytics with DipperPDF", isOn: Binding(
                     get: { shareAnonymousUsage },
                     set: { shareAnonymousUsage = $0; Analytics.shared.setEnabled($0) }
                 ))
-                .help("Share app and tool usage with PostHog. Never shares PDFs, filenames, or passwords.")
+                .help("Share app opens and the number of files processed by each tool with DipperPDF. Never shares PDFs, filenames, or passwords.")
             }
             CommandGroup(after: .pasteboard) {
                 Button("Select All Pages") { selectAllPages?() }
@@ -96,7 +96,7 @@ private struct DipperAboutView: View {
             VStack(alignment: .leading, spacing: 12) {
                 aboutDetail("lock.fill", title: "Your PDFs stay private", detail: "Files are processed locally and are never uploaded.")
                 aboutDetail("doc.on.doc", title: "Originals stay protected", detail: "Every tool saves a separate output file.")
-                aboutDetail("person.crop.circle.badge.checkmark", title: "Anonymous usage is optional", detail: "Turn off PostHog usage sharing with Share Anonymous Usage in the app menu.")
+                aboutDetail("person.crop.circle.badge.checkmark", title: "Sharing analytics is optional", detail: "Turn off Share Analytics with DipperPDF in the app menu at any time.")
             }
             .padding(18)
             .toolSurface()
