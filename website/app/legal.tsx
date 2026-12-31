@@ -1,3 +1,4 @@
+import { Header, Footer } from "./site-frame";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { siteUrl } from "./site-url";
@@ -23,18 +24,6 @@ export function legalMetadata(
   };
 }
 
-function Brand() {
-  return (
-    <a className="brand" href="/" aria-label="DipperPDF home">
-      <img src="/app-icon.png" width="42" height="42" alt="" />
-      <span>
-        Dipper<span className="brand-pdf">PDF</span>
-        <span className="brand-dot">.</span>
-      </span>
-    </a>
-  );
-}
-
 export function LegalPage({
   title,
   children,
@@ -44,10 +33,7 @@ export function LegalPage({
 }) {
   return (
     <div className="site-shell legal-shell">
-      <header className="site-header legal-header">
-        <Brand />
-        <a href="/">Back to home <span aria-hidden="true">←</span></a>
-      </header>
+      <Header />
       <main className="legal-page">
         <article>
           <p className="eyebrow">DIPPERPDF LEGAL</p>
@@ -58,20 +44,8 @@ export function LegalPage({
           <div className="legal-content">{children}</div>
         </article>
       </main>
-      <LegalFooter />
+      <Footer location="legal_footer" />
     </div>
-  );
-}
-
-export function LegalFooter() {
-  return (
-    <footer className="site-footer legal-footer" data-analytics-navigation="legal_footer">
-      <span>© {new Date().getFullYear()} DipperPDF</span>
-      <a href="/privacy">Privacy</a>
-      <a href="/terms">Terms</a>
-      <a href="/cookies">Cookies</a>
-      <a href="/docs">Documentation</a>
-    </footer>
   );
 }
 

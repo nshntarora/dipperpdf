@@ -1,3 +1,4 @@
+import { Header, Footer } from "./site-frame";
 import type { Metadata } from "next";
 import { AppPreview } from "./preview";
 import { WorkflowCarousel } from "./workflow-carousel";
@@ -134,7 +135,6 @@ const toolGroups: {
 
 const workflows: {
   icon: IconName;
-  category: string;
   title: string;
   description: string;
   files: string[];
@@ -144,7 +144,6 @@ const workflows: {
 }[] = [
   {
     icon: "merge",
-    category: "CONTRACTS & AGREEMENTS",
     title: "One packet. Ready for review.",
     description: "Bring the agreement and its appendices together in one PDF.",
     files: ["Agreement.pdf", "Appendix.pdf"],
@@ -154,7 +153,6 @@ const workflows: {
   },
   {
     icon: "compress",
-    category: "EMAIL ATTACHMENTS",
     title: "A little lighter. Easier to send.",
     description:
       "Reduce the size of image-heavy PDFs before sharing. Savings depend on the document.",
@@ -165,7 +163,6 @@ const workflows: {
   },
   {
     icon: "split",
-    category: "LARGE DOCUMENTS",
     title: "Give each part its own file.",
     description:
       "Break a long document into smaller PDFs for the people who need them.",
@@ -176,7 +173,6 @@ const workflows: {
   },
   {
     icon: "extract",
-    category: "FINANCIAL RECORDS",
     title: "Share the pages you need.",
     description:
       "Pull the relevant pages from a longer report into a separate PDF.",
@@ -187,7 +183,6 @@ const workflows: {
   },
   {
     icon: "remove",
-    category: "DOCUMENT CLEANUP",
     title: "Leave the extras behind.",
     description:
       "Remove unwanted pages and save a cleaner copy of your document.",
@@ -198,7 +193,6 @@ const workflows: {
   },
   {
     icon: "rotate",
-    category: "SCANNED DOCUMENTS",
     title: "The right way up.",
     description:
       "Turn sideways or upside-down pages so your document is easier to read.",
@@ -209,7 +203,6 @@ const workflows: {
   },
   {
     icon: "reverse",
-    category: "SCANNER OUTPUT",
     title: "Put the last page first.",
     description:
       "Reverse the page order when a scanned document comes out back to front.",
@@ -220,7 +213,6 @@ const workflows: {
   },
   {
     icon: "crop",
-    category: "PAGE LAYOUT",
     title: "A cleaner frame.",
     description:
       "Trim visible page edges to focus on the content you want to present.",
@@ -231,7 +223,6 @@ const workflows: {
   },
   {
     icon: "number",
-    category: "REVIEW PACKETS",
     title: "Keep everyone on the same page.",
     description:
       "Add page numbers so colleagues can reference the same place in a document.",
@@ -242,7 +233,6 @@ const workflows: {
   },
   {
     icon: "watermark",
-    category: "DRAFTS & REVIEWS",
     title: "Make its status clear.",
     description:
       "Add a text watermark to label drafts and documents for review.",
@@ -253,7 +243,6 @@ const workflows: {
   },
   {
     icon: "annotations",
-    category: "FINISHED REVIEWS",
     title: "Clear the review markup.",
     description:
       "Remove annotations and comments from a separate copy when your review is complete.",
@@ -264,7 +253,6 @@ const workflows: {
   },
   {
     icon: "text",
-    category: "RESEARCH & NOTES",
     title: "Take the words with you.",
     description:
       "Save existing selectable text for your notes or your next writing task. Scanned images need OCR elsewhere.",
@@ -275,7 +263,6 @@ const workflows: {
   },
   {
     icon: "metadata",
-    category: "DOCUMENT DETAILS",
     title: "Get the details right.",
     description:
       "Update the title, author, and other metadata before handing off your PDF.",
@@ -286,7 +273,6 @@ const workflows: {
   },
   {
     icon: "unlock",
-    category: "PASSWORD-PROTECTED FILES",
     title: "Open once. Save a working copy.",
     description:
       "Use your document’s password to save an unencrypted copy for your next task.",
@@ -297,7 +283,6 @@ const workflows: {
   },
   {
     icon: "repair",
-    category: "TROUBLESOME FILES",
     title: "Give readable pages a fresh start.",
     description:
       "Rebuild a PDF from the pages that can still be read. Recovery depends on the source file.",
@@ -308,7 +293,6 @@ const workflows: {
   },
   {
     icon: "compare",
-    category: "DOCUMENT REVISIONS",
     title: "Know what changed.",
     description:
       "Compare selectable text in two versions and save a report of added and removed lines.",
@@ -319,7 +303,6 @@ const workflows: {
   },
   {
     icon: "redact",
-    category: "SENSITIVE INFORMATION",
     title: "Keep private details private.",
     description:
       "Find selectable text and save a redacted, image-only copy with those details covered.",
@@ -375,33 +358,6 @@ const faqs = [
   },
 ];
 
-function Brand() {
-  return (
-    <a className="brand" href="#top" aria-label="DipperPDF home">
-      <img src="/app-icon.png" width="42" height="42" alt="" />
-      <span>
-        Dipper<span className="brand-pdf">PDF</span>
-        <span className="brand-dot">.</span>
-      </span>
-    </a>
-  );
-}
-
-function SectionLabel({
-  number,
-  children,
-}: {
-  number: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <p className="home-label">
-      <span>{number}</span>
-      {children}
-    </p>
-  );
-}
-
 export default function Home() {
   const structuredData = {
     "@context": "https://schema.org",
@@ -438,262 +394,51 @@ export default function Home() {
         Skip to content
       </a>
       <div className="site-shell home" id="top">
-        <header className="site-header home-header">
-          <Brand />
-          <nav aria-label="Main navigation">
-            <a href="#privacy">Why local?</a>
-            <a href="#workflows">Workflows</a>
-            <a href="#tools">The toolkit</a>
-            <a href="/docs">Docs</a>
-          </nav>
-          <DownloadButton
-            className="header-cta"
-            href={DOWNLOAD_URL}
-            location="header"
-          >
-            Download for Mac <span aria-hidden="true">↓</span>
-          </DownloadButton>
-        </header>
+        <Header home />
         <main id="main" tabIndex={-1}>
-          <section className="home-hero" aria-labelledby="hero-title">
-            <div className="home-hero-copy">
-              <p className="home-kicker">
-                <span className="status-dot" /> OPEN SOURCE. NATIVE. DESIGNED
-                FOR MAC.
-              </p>
+          <section className="hero" aria-labelledby="hero-title">
+            <div className="hero-copy">
+              <a className="badge" href={REPOSITORY_URL}>
+                <i /> Free &amp; open source <span aria-hidden="true">›</span>
+              </a>
               <h1 id="hero-title">
-                Private PDF Tools
-                <em> for your Mac</em>
+                Private PDF tools
+                <br />
+                <em>for your Mac.</em>
               </h1>
-              <p className="home-lead">
-                Your contracts, financial records, and private notes deserve a
-                little privacy. Merge, compress, and more—without uploading a
-                single page.
+              <p>
+                Merge, split, compress, and more. All {TOOL_PAGES.length} tools
+                run
+                <br className="desktop" /> entirely on your Mac. No uploads, no
+                accounts.
               </p>
-              <div className="home-actions">
+              <div className="actions">
                 <DownloadButton
-                  className="button button-dark"
+                  className="button"
                   href={DOWNLOAD_URL}
                   location="hero"
                 >
-                  Download for Mac <span aria-hidden="true">↓</span>
+                  Download for Mac
                 </DownloadButton>
-                <a
-                  className="home-text-link"
-                  href="#tools"
-                  data-analytics-cta="explore_tools"
-                  data-analytics-location="hero"
-                >
-                  Explore the tools <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-              <p className="home-fine">
-                Free & open source. No account. Works completely offline.
-              </p>
-            </div>
-            <div className="home-preview">
-              <div className="home-preview-label">
-                <span>YOUR DESK. YOUR DOCUMENTS.</span>
-                <span aria-hidden="true">⌘</span>
-              </div>
-              <AppPreview />
-              <div className="home-local-note">
-                <span className="status-dot" /> Processing happens here. On your
-                Mac.
-              </div>
-            </div>
-          </section>
-          <div
-            className="home-trust"
-            aria-label="Native app privacy principles"
-          >
-            <span>No PDF uploads</span>
-            <span>No accounts</span>
-            <span>No in-app tracking</span>
-            <span>Every tool works offline</span>
-          </div>
-
-          <section
-            className="home-section home-privacy"
-            id="privacy"
-            aria-labelledby="privacy-title"
-          >
-            <div className="home-section-heading">
-              <div>
-                <SectionLabel number="01">
-                  A SMALLER CIRCLE OF TRUST
-                </SectionLabel>
-                <h2 id="privacy-title">
-                  Your files don’t need
-                  <br />a round trip to the cloud.
-                </h2>
-              </div>
-              <p>
-                When a document is sensitive, where you process it matters.
-                DipperPDF brings the tools to your files, right on your Mac.
-              </p>
-            </div>
-            <div className="home-privacy-grid">
-              <div className="home-mac-boundary">
-                <div className="home-boundary-label">
-                  <span aria-hidden="true">⌘</span> INSIDE YOUR MAC{" "}
-                  <span className="status-dot" />
-                </div>
-                <div className="home-local-flow">
-                  {[
-                    { icon: "text", title: "Open", text: "Your PDF" },
-                    { icon: "compress", title: "Process", text: "Local tools" },
-                    { icon: "extract", title: "Save", text: "A fresh copy" },
-                  ].map((step) => (
-                    <div key={step.title}>
-                      <div className="home-flow-icon">
-                        <ToolIcon name={step.icon as IconName} />
-                      </div>
-                      <strong>{step.title}</strong>
-                      <span>{step.text}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="home-boundary-caption">
-                  No upload step. No external PDF service.
-                </p>
-              </div>
-              <div className="home-privacy-points">
-                <article>
-                  <span>01 /</span>
-                  <div>
-                    <h3>Offline is how it works.</h3>
-                    <p>
-                      Every PDF operation runs locally. Once installed, the app
-                      needs no internet connection, account, or external
-                      processing service.
-                    </p>
-                  </div>
-                </article>
-                <article>
-                  <span>02 /</span>
-                  <div>
-                    <h3>Your original stays yours.</h3>
-                    <p>
-                      Prepare and review a result before saving a separate copy.
-                      You choose its name and destination; your imported source
-                      stays unchanged.
-                    </p>
-                  </div>
-                </article>
-                <article>
-                  <span>03 /</span>
-                  <div>
-                    <h3>Trust you can inspect.</h3>
-                    <p>
-                      No in-app analytics or tracking. Open source, so you can
-                      inspect how the app handles your documents.
-                    </p>
-                    <a className="home-text-link" href={REPOSITORY_URL}>
-                      Read the source on GitHub{" "}
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
-                </article>
-              </div>
-            </div>
-            <p className="home-privacy-footnote">
-              You control where results are saved. Cloud-synchronized folders
-              follow your storage provider’s settings.{" "}
-              <a href="/docs/privacy-and-data">More about privacy & data ↗</a>
-            </p>
-          </section>
-
-          <section
-            className="home-section"
-            id="workflows"
-            aria-labelledby="workflows-title"
-          >
-            <div className="home-section-heading">
-              <div>
-                <SectionLabel number="02">
-                  PRIVATE FILES. PRACTICAL WORK.
-                </SectionLabel>
-                <h2 id="workflows-title">
-                  For the documents
-                  <br />
-                  you handle every day.
-                </h2>
-              </div>
-              <p>
-                Tools to get from a folder full of PDFs to the file you actually
-                need. Every step stays on your Mac.
-              </p>
-            </div>
-            <WorkflowCarousel>
-              {workflows.map((workflow, index) => (
-                <article className="home-workflow" key={workflow.title}>
-                  <div
-                    className={`home-workflow-art home-workflow-art-${index % 3}`}
+                <a className="button secondary" href={REPOSITORY_URL}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
                     aria-hidden="true"
                   >
-                    <div className="home-file-stack">
-                      {workflow.files.map((file) => (
-                        <div className="home-mini-file" key={file}>
-                          <ToolIcon name="text" />
-                          <span>{file}</span>
-                          <i />
-                          <i />
-                          <i />
-                        </div>
-                      ))}
-                    </div>
-                    <span className="home-file-arrow">↓</span>
-                    <div className="home-result-file">
-                      <ToolIcon name={workflow.icon} />
-                      <span>{workflow.result}</span>
-                      <span>✓</span>
-                    </div>
-                    <span className="home-art-note">PROCESSED LOCALLY</span>
-                  </div>
-                  <div className="home-workflow-copy">
-                    <p className="home-kicker">
-                      {
-                        TOOL_PAGES.find((tool) => tool.id === workflow.icon)
-                          ?.name
-                      }
-                    </p>
-                    <h3>{workflow.title}</h3>
-                    <p>{workflow.description}</p>
-                    <div className="home-workflow-steps">{workflow.steps}</div>
-                    <a className="home-text-link" href={workflow.href}>
-                      Learn more <span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </WorkflowCarousel>
-            <p className="home-section-note">
-              One focused tool at a time. To combine operations, save your
-              result and open that copy in the next tool. Compression savings
-              depend on the document.
-            </p>
-          </section>
-
-          <section
-            className="home-section home-toolkit"
-            id="tools"
-            aria-labelledby="toolkit-title"
-          >
-            <div className="home-section-heading">
-              <div>
-                <SectionLabel number="03">THE COMPLETE TOOLKIT</SectionLabel>
-                <h2 id="toolkit-title">
-                  {TOOL_PAGES.length} useful tools.
-                  <br />
-                  <em>Zero uploads.</em>
-                </h2>
+                    <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.16c-3.24.7-3.93-1.37-3.93-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.26.74-1.55-2.58-.3-5.3-1.3-5.3-5.76 0-1.27.46-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.09 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.83 0c2.22-1.51 3.2-1.2 3.2-1.2.64 1.61.24 2.79.12 3.09.75.82 1.2 1.86 1.2 3.13 0 4.48-2.72 5.46-5.32 5.75.42.36.79 1.07.79 2.16v3.17c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z" />
+                  </svg>
+                  View on GitHub
+                </a>
               </div>
-              <p>
-                Organize pages, prepare documents for sharing, and work with the
-                text inside. All included. All local.
-              </p>
             </div>
+            <AppPreview />
+          </section>
+          <section className="chapter" id="tools">
+            <p className="eyebrow">The toolkit</p>
+            <h2>
+              {TOOL_PAGES.length} tools. <em>Zero uploads.</em>
+            </h2>
             <div className="home-tool-groups">
               {toolGroups.map((group) => (
                 <div className="home-tool-group" key={group.title}>
@@ -722,49 +467,125 @@ export default function Home() {
             </div>
           </section>
 
-          <section
-            className="home-section home-how"
-            aria-labelledby="how-title"
-          >
-            <SectionLabel number="04">FROM OPEN TO SAVE</SectionLabel>
-            <h2 id="how-title">
-              A familiar rhythm.
-              <br />A fresh copy at the end.
+          <section className="chapter" id="workflows">
+            <p className="eyebrow">Workflows</p>
+            <h2 id="workflows-title">
+              From file to <em>finished.</em>
             </h2>
-            <ol className="home-how-steps">
-              {[
-                ["Choose", "Drop in your PDF or choose a file from Finder."],
-                ["Configure", "Choose the pages or settings for your task."],
-                ["Prepare", "Run the tool. Processing happens on your Mac."],
-                ["Review", "Inspect the prepared result before saving."],
-                ["Save", "Choose a new filename and a place for your copy."],
-              ].map(([name, text], index) => (
-                <li key={name}>
-                  <span>0{index + 1}</span>
-                  <h3>{name}</h3>
-                  <p>{text}</p>
-                </li>
+            <WorkflowCarousel>
+              {workflows.map((workflow, index) => (
+                <article className="home-workflow" key={workflow.title}>
+                  <div
+                    className={`home-workflow-art home-workflow-art-${index % 3}`}
+                    aria-hidden="true"
+                  >
+                    <div className="home-file-stack">
+                      {workflow.files.map((file) => (
+                        <div className="home-mini-file" key={file}>
+                          <ToolIcon name="text" />
+                          <span>{file}</span>
+                          <i />
+                          <i />
+                          <i />
+                        </div>
+                      ))}
+                    </div>
+                    <span className="home-file-arrow">↓</span>
+                    <div className="home-result-file">
+                      <ToolIcon name={workflow.icon} />
+                      <span>{workflow.result}</span>
+                      <span>✓</span>
+                    </div>
+                  </div>
+                  <div className="home-workflow-copy">
+                    <p className="home-kicker">
+                      {
+                        TOOL_PAGES.find((tool) => tool.id === workflow.icon)
+                          ?.name
+                      }
+                    </p>
+                    <h3>{workflow.title}</h3>
+                    <p>{workflow.description}</p>
+                    <div className="home-workflow-steps">{workflow.steps}</div>
+                    <a className="home-text-link" href={workflow.href}>
+                      Learn more <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </article>
               ))}
-            </ol>
+            </WorkflowCarousel>
+
             <a className="home-text-link" href="/docs/getting-started">
-              Walk through your first PDF <span aria-hidden="true">↗</span>
+              Walk through your first PDF ↗
             </a>
           </section>
-
-          <section
-            className="home-section home-faq"
-            aria-labelledby="faq-title"
-          >
+          <section id="privacy" className="chapter split">
             <div>
-              <SectionLabel number="05">A FEW GOOD QUESTIONS</SectionLabel>
-              <h2 id="faq-title">
-                Before you
+              <p className="eyebrow">Privacy</p>
+              <h2>
+                Your files stay
                 <br />
-                <em>bring your files.</em>
+                <em>on your Mac.</em>
               </h2>
-              <p>Know what to expect before you download.</p>
+              <a
+                className="home-text-link"
+                href="/guides/edit-pdf-without-uploading"
+              >
+                Read the offline guide ↗
+              </a>
+            </div>
+            <div className="home-privacy-points">
+              <article>
+                <span>01 /</span>
+                <div>
+                  <h3>Every tool works offline.</h3>
+                  <p>
+                    Every PDF operation runs locally. Once installed, the app
+                    needs no internet connection, account, or external
+                    processing service.
+                  </p>
+                </div>
+              </article>
+              <article>
+                <span>02 /</span>
+                <div>
+                  <h3>Your original stays yours.</h3>
+                  <p>
+                    Prepare and review a result before saving a separate copy.
+                    You choose its name and destination; your imported source
+                    stays unchanged.
+                  </p>
+                </div>
+              </article>
+              <article>
+                <span>03 /</span>
+                <div>
+                  <h3>Open source and free of tracking.</h3>
+                  <p>
+                    No in-app analytics or tracking. Open source, so you can
+                    inspect how the app handles your documents.
+                  </p>
+                  <a className="home-text-link" href={REPOSITORY_URL}>
+                    Read the source on GitHub <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </article>
+              <p className="home-privacy-footnote">
+                You control where results are saved. Cloud-synchronized folders
+                follow your storage provider’s settings.{" "}
+                <a href="/docs/privacy-and-data">More about privacy & data ↗</a>
+              </p>
+            </div>
+          </section>
+
+          <section id="faq" className="chapter split">
+            <div>
+              <p className="eyebrow">FAQ</p>
+              <h2>
+                Common <em>questions.</em>
+              </h2>
               <a className="home-text-link" href="/docs">
-                Explore the documentation ↗
+                Browse the docs ↗
               </a>
             </div>
             <div className="home-faq-list">
@@ -785,70 +606,21 @@ export default function Home() {
             </div>
           </section>
 
-          <section
-            className="home-section home-guides"
-            aria-labelledby="guides-title"
-          >
-            <div className="home-guides-heading">
-              <h2 id="guides-title">A little guidance goes a long way.</h2>
-              <a className="home-text-link" href="/docs">
-                All documentation ↗
-              </a>
-            </div>
-            <div className="home-guide-grid">
-              {[
-                {
-                  title: "Your first PDF, step by step.",
-                  text: "From opening a document to reviewing and saving your result.",
-                  href: "/docs/getting-started",
-                  label: "GETTING STARTED",
-                },
-                {
-                  title: "Keep the whole workflow local.",
-                  text: "A practical guide to working with PDFs without uploading them.",
-                  href: "/guides/edit-pdf-without-uploading",
-                  label: "OFFLINE WORKFLOWS",
-                },
-                {
-                  title: "Know where your data goes.",
-                  text: "Understand local processing, saved copies, and storage choices.",
-                  href: "/docs/privacy-and-data",
-                  label: "PRIVACY & DATA",
-                },
-              ].map((guide) => (
-                <a className="home-guide" href={guide.href} key={guide.href}>
-                  <p className="home-kicker">{guide.label}</p>
-                  <h3>{guide.title}</h3>
-                  <p>{guide.text}</p>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </div>
-          </section>
-
-          <section
-            className="home-download"
-            id="pricing"
-            aria-labelledby="get-app-title"
-          >
+          <section id="pricing" className="closing">
             <div id="get-app">
-              <p className="home-kicker">EVERY TOOL. COMPLETELY FREE.</p>
-              <h2 id="get-app-title">
-                Keep your documents
-                <br />
-                <em>close to home.</em>
+              <img src="/app-icon.png" width="96" height="96" alt="" />
+              <h2>
+                Your PDF toolkit <em>for Mac.</em>
               </h2>
               <p>
-                All {TOOL_PAGES.length} tools. No subscription, trial, or paid
-                upgrades.
-                <br />A native app for Apple silicon and Intel Macs.
+                Free for Apple silicon and Intel Macs running macOS 14 or later.
               </p>
               <DownloadButton
-                className="button button-dark"
+                className="button"
                 href={DOWNLOAD_URL}
                 location="get_app"
               >
-                Download for free <span aria-hidden="true">↓</span>
+                Download for Mac
               </DownloadButton>
               <a
                 className="home-text-link"
@@ -859,29 +631,9 @@ export default function Home() {
                 Installation guide ↗
               </a>
             </div>
-            <div className="home-bird">
-              <img
-                src="/app-icon.png"
-                width="250"
-                height="250"
-                alt="DipperPDF’s brown-and-white dipper bird app icon"
-              />
-              <span>A small bird. A private place to work.</span>
-            </div>
           </section>
         </main>
-        <footer className="home-footer">
-          <Brand />
-          <p>Made for PDFs that stay yours.</p>
-          <nav aria-label="Footer navigation">
-            <a href="/docs">Docs</a>
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-            <a href="/cookies">Cookies</a>
-            <a href={REPOSITORY_URL}>GitHub ↗</a>
-            <a href="#top">Back to top ↑</a>
-          </nav>
-        </footer>
+        <Footer location="home_footer" />
       </div>
     </>
   );

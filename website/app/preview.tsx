@@ -1,245 +1,211 @@
 "use client";
 
 import { useState } from "react";
-import { TOOL_PAGES } from "../config/search-pages";
-import { ToolIcon, type IconName } from "./tool-icon";
+import { ToolIcon } from "./tool-icon";
 
 const modes = [
-  {
-    name: "Compress",
-    icon: "compress",
-    title: "A lighter attachment.",
-    description: "Choose how much to compress your PDF.",
-  },
-  {
-    name: "Merge",
-    icon: "merge",
-    title: "Better together.",
-    description: "Bring your documents into one PDF.",
-  },
-  {
-    name: "Rotate",
-    icon: "rotate",
-    title: "The right way up.",
-    description: "Turn a page. Get a fresh perspective.",
-  },
+  ["merge", "Merge PDFs", "Combine multiple PDFs into one document."],
+  ["compress", "Compress PDF", "Choose a compression level for your document."],
+  ["split", "Split PDF", "Choose where to split your document."],
+  ["rotate", "Rotate PDF", "Turn your pages clockwise."],
+  ["extract", "Extract Pages", "Select pages to keep in a new PDF."],
+  ["remove", "Remove Pages", "Select pages to leave out of your copy."],
 ] as const;
-const levels = {
-  Light: "A gentle reduction. Keep more image detail.",
-  Balanced: "A little smaller. A little easier to share.",
-  Strong: "Smaller images for a more compact file.",
-};
-type Level = keyof typeof levels;
+const pages = ["The Alps", "Field Notes", "Summits"];
 
 export function AppPreview() {
   const [mode, setMode] = useState<(typeof modes)[number]>(modes[0]);
-  const [level, setLevel] = useState<Level>("Balanced");
-  const [rotation, setRotation] = useState(0);
+  const [order, setOrder] = useState([0, 1, 2]);
+  const [angle, setAngle] = useState(0);
+  const [choice, setChoice] = useState(1);
+  const [selected, setSelected] = useState<number[]>([0]);
+  const [complete, setComplete] = useState(false);
+  const [id, title, description] = mode;
+  const picking = id === "extract" || id === "remove";
+  const choices =
+    id === "compress"
+      ? ["Light", "Balanced", "Strong"]
+      : ["After page 1", "After page 2"];
+  const result =
+    id === "merge"
+      ? "3 files combined"
+      : id === "rotate"
+        ? "Pages rotated " + (angle % 360) + "°"
+        : id === "split"
+          ? "2 files created"
+          : id === "compress"
+            ? choices[choice] + " compression applied"
+            : selected.length +
+              (selected.length === 1 ? " page " : " pages ") +
+              (id === "extract" ? "extracted" : "removed");
   return (
-    <figure className="preview-figure">
-      <div className="app-window">
-        <div className="window-titlebar">
-          <div className="traffic-lights" aria-hidden="true">
+    <figure className="demo" aria-label="Interactive preview with sample PDFs">
+      <div className="window">
+        <aside>
+          <div className="lights" aria-hidden="true">
             <i />
             <i />
             <i />
           </div>
-          <span>DipperPDF</span>
-          <ToolIcon name="split" />
-        </div>
-        <div className="app-body">
-          <div className="app-sidebar">
-            <div className="sidebar-label">YOUR TOOLKIT</div>
-            <div
-              className="preview-tabs"
-              role="tablist"
-              aria-label="Preview a PDF tool"
-              aria-orientation="vertical"
-            >
-              {modes.map((item) => (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode.name === item.name}
-                  aria-controls="preview-panel"
-                  id={`tab-${item.name}`}
-                  key={item.name}
-                  className={mode.name === item.name ? "selected" : ""}
-                  onClick={() => setMode(item)}
-                  onKeyDown={(event) => {
-                    if (
-                      [
-                        "ArrowDown",
-                        "ArrowUp",
-                        "ArrowRight",
-                        "ArrowLeft",
-                        "Home",
-                        "End",
-                      ].includes(event.key)
-                    ) {
-                      event.preventDefault();
-                      const index = modes.findIndex(
-                        (value) => value.name === item.name,
-                      );
-                      const next =
-                        event.key === "Home"
-                          ? 0
-                          : event.key === "End"
-                            ? modes.length - 1
-                            : (index +
-                                (["ArrowUp", "ArrowLeft"].includes(event.key)
-                                  ? -1
-                                  : 1) +
-                                modes.length) %
-                              modes.length;
-                      setMode(modes[next]);
-                      document
-                        .getElementById(`tab-${modes[next].name}`)
-                        ?.focus();
-                    }
-                  }}
-                  tabIndex={mode.name === item.name ? 0 : -1}
-                >
-                  <ToolIcon name={item.icon} />
-                  {item.name}
-                </button>
-              ))}
-            </div>
-            <div className="sidebar-other" aria-hidden="true">
-              {(
-                [
-                  ["Extract pages", "extract"],
-                  ["Split PDF", "split"],
-                  ["Page numbers", "number"],
-                ] as [string, IconName][]
-              ).map(([name, icon]) => (
-                <span key={name}>
-                  <ToolIcon name={icon} />
-                  {name}
-                </span>
-              ))}
-              <span className="sidebar-more">
-                + {TOOL_PAGES.length - modes.length - 3} more tools
-              </span>
-            </div>
-            <div className="sidebar-bottom">
-              <span className="status-dot" /> All on your Mac
-            </div>
-          </div>
-          <div
-            className="app-content"
-            id="preview-panel"
-            role="tabpanel"
-            aria-labelledby={`tab-${mode.name}`}
-            tabIndex={0}
-          >
-            <div className="preview-heading">
-              <div className="preview-tool-icon">
-                <ToolIcon name={mode.icon} />
-              </div>
-              <h2>{mode.title}</h2>
-              <p>{mode.description}</p>
-            </div>
-            <div
-              className={`document-stage stage-${mode.name.toLowerCase()}`}
-              aria-hidden="true"
-            >
-              <div className="document document-back">
-                <span>FIELD NOTES</span>
-                <i />
-                <i />
-                <i />
-                <div className="document-image" />
-              </div>
-              <div
-                className="document document-front"
-                style={
-                  mode.name === "Rotate"
-                    ? { transform: `rotate(${rotation}deg)` }
-                    : undefined
-                }
+          <strong>PDF Tools</strong>
+          <div className="modes">
+            {modes.map((item) => (
+              <button
+                key={item[0]}
+                aria-pressed={id === item[0]}
+                onClick={() => {
+                  setMode(item);
+                  setChoice(1);
+                  setComplete(false);
+                }}
               >
-                <div className="document-top">
-                  <span>FIELD NOTES</span>
-                  <span>01</span>
-                </div>
-                <h3>
-                  A little
-                  <br />
-                  breathing
-                  <br />
-                  <em>room.</em>
-                </h3>
-                <div className="document-landscape">
-                  <div className="landscape-sun" />
-                  <div className="landscape-hill hill-one" />
-                  <div className="landscape-hill hill-two" />
-                </div>
-                <div className="document-lines">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <div className="document-footer">
-                  <span>THE EVERYDAY COLLECTION</span>
-                  <span>2026</span>
-                </div>
-              </div>
-              {mode.name === "Merge" && <div className="merge-mark">+</div>}
-            </div>
-            <div className="preview-controls">
-              {mode.name === "Compress" ? (
-                <>
-                  <div
-                    className="compression-options"
-                    role="group"
-                    aria-label="Illustrative compression level"
+                <ToolIcon name={item[0]} />
+                {item[1]}
+              </button>
+            ))}
+          </div>
+          <a
+            href="#tools"
+            data-analytics-cta="explore_tools"
+            data-analytics-location="hero"
+          >
+            All tools ↓
+          </a>
+        </aside>
+        <div className="stage" key={id}>
+          <h2>{title}</h2>
+          <p>{description}</p>
+          <div className={"covers " + (complete ? "finished " + id : "")}>
+            {(id === "merge" ? order : [0, 1, 2])
+              .filter(
+                (page) =>
+                  !complete ||
+                  !picking ||
+                  selected.includes(page) === (id === "extract"),
+              )
+              .map((page, index) => {
+                const cover = (
+                  <span className="paper-wrap">
+                    <span
+                      className={"cover cover-" + page}
+                      style={{
+                        transform:
+                          id === "rotate"
+                            ? "rotate(" + angle + "deg)"
+                            : undefined,
+                      }}
+                    >
+                      <small>ALPINE JOURNAL</small>
+                      {pages[page]}
+                    </span>
+                  </span>
+                );
+                const name =
+                  id === "merge" ? pages[page] + ".pdf" : "Page " + (page + 1);
+                return picking && !complete ? (
+                  <button
+                    key={page}
+                    aria-pressed={selected.includes(page)}
+                    onClick={() =>
+                      setSelected(
+                        selected.includes(page)
+                          ? selected.filter((n) => n !== page)
+                          : [...selected, page],
+                      )
+                    }
                   >
-                    {(Object.keys(levels) as Level[]).map((value) => (
+                    {cover}
+                    {name}
+                  </button>
+                ) : (
+                  <div key={page}>
+                    {cover}
+                    {complete && id === "split"
+                      ? index <= choice
+                        ? "Part 1"
+                        : "Part 2"
+                      : name}
+                    {id === "merge" && !complete && (
+                      <div className="reorder">
+                        {[-1, 1].map((step) => (
+                          <button
+                            key={step}
+                            aria-label={
+                              "Move " + name + (step < 0 ? " left" : " right")
+                            }
+                            disabled={
+                              index + step < 0 || index + step >= order.length
+                            }
+                            onClick={() => {
+                              const next = [...order];
+                              next.splice(index, 1);
+                              next.splice(index + step, 0, page);
+                              setOrder(next);
+                            }}
+                          >
+                            {step < 0 ? "←" : "→"}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+          <div className="controls">
+            {complete ? (
+              <>
+                <span role="status">✓ {result}</span>
+                <button
+                  onClick={() => {
+                    setComplete(false);
+                    setOrder([0, 1, 2]);
+                    setAngle(0);
+                    setChoice(1);
+                    setSelected([0]);
+                  }}
+                >
+                  Reset preview
+                </button>
+              </>
+            ) : (
+              <>
+                {(id === "compress" || id === "split") && (
+                  <div>
+                    {choices.map((label, i) => (
                       <button
-                        type="button"
-                        key={value}
-                        onClick={() => setLevel(value)}
-                        aria-pressed={level === value}
-                        className={level === value ? "active" : ""}
+                        key={label}
+                        aria-pressed={i === choice}
+                        onClick={() => setChoice(i)}
                       >
-                        {value}
+                        {label}
                       </button>
                     ))}
                   </div>
-                  <p aria-live="polite">{levels[level]}</p>
-                </>
-              ) : mode.name === "Rotate" ? (
-                <>
-                  <button
-                    type="button"
-                    className="rotate-button"
-                    onClick={() => setRotation(rotation + 90)}
-                  >
-                    <ToolIcon name="rotate" /> Rotate page 90°
+                )}
+                {id === "rotate" && (
+                  <button onClick={() => setAngle(angle + 90)}>
+                    Rotate 90° ↻
                   </button>
-                  <p aria-live="polite">
-                    {rotation % 360}° rotation · original untouched
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="merge-files">
-                    <span>Notes.pdf</span>
-                    <span>Ideas.pdf</span>
-                    <span>Plans.pdf</span>
-                  </div>
-                  <p>Three documents. One tidy PDF.</p>
-                </>
-              )}
-            </div>
+                )}
+                <button
+                  className="run"
+                  disabled={
+                    (id === "rotate" && angle % 360 === 0) ||
+                    (picking &&
+                      (!selected.length ||
+                        (id === "remove" && selected.length === 3)))
+                  }
+                  onClick={() => setComplete(true)}
+                >
+                  {id === "rotate" ? "Apply" : title}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
-      <figcaption>
-        Try the tool controls
-        <span>Illustrative preview</span>
-      </figcaption>
+      <figcaption>Interactive preview · Sample documents only</figcaption>
     </figure>
   );
 }
