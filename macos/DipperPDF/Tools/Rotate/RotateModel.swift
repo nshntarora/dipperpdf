@@ -49,7 +49,9 @@ final class RotateModel: ToolModel {
     private func apply(_ next: [Int: Int]) {
         guard !busy else { return }
         let previous = rotations
-        undoManager?.registerUndo(withTarget: self) { $0.apply(previous) }
+        undoManager?.registerUndo(withTarget: self) { target in
+            MainActor.assumeIsolated { target.apply(previous) }
+        }
         undoManager?.setActionName("Rotate Pages")
         rotations = next
         result = nil; status = nil

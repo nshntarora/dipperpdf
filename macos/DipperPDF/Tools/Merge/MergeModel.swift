@@ -4,7 +4,9 @@ import SwiftUI
 final class MergeModel: ToolModel {
     private func rememberOrder() {
         let order = files.map(\.id)
-        undoManager?.registerUndo(withTarget: self) { $0.restoreOrder(order) }
+        undoManager?.registerUndo(withTarget: self) { target in
+            MainActor.assumeIsolated { target.restoreOrder(order) }
+        }
         undoManager?.setActionName("Reorder PDFs")
     }
 
