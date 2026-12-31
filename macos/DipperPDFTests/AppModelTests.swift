@@ -6,6 +6,9 @@ final class AppModelTests: XCTestCase {
     func testCatalogRegistersAllPDFToolsWithUniqueIdentity() {
         XCTAssertEqual(Set(PDFTool.allCases), [.compress, .merge, .rotate, .remove, .extract, .split, .number, .reverse, .metadata, .text, .watermark, .crop, .annotations, .unlock, .repair, .compare, .redact])
         XCTAssertEqual(Set(PDFTool.allCases.map(\.id)).count, PDFTool.allCases.count)
+        let homeTools = PDFTool.homeGroups.flatMap(\.tools)
+        XCTAssertEqual(Set(homeTools), Set(PDFTool.allCases))
+        XCTAssertEqual(homeTools.count, PDFTool.allCases.count)
         for tool in PDFTool.allCases {
             XCTAssertFalse(tool.title.isEmpty)
             XCTAssertFalse(tool.subtitle.isEmpty)
@@ -70,4 +73,70 @@ final class AppModelTests: XCTestCase {
         }
     }
 
+}
+
+extension AppModelTests {
+    func testEverydaySearchAndFileCounts() {
+        XCTAssertTrue(PDFTool.compress.matches("MAKE SMALLER"))
+        XCTAssertTrue(PDFTool.redact.matches("hide information"))
+        XCTAssertTrue(PDFTool.extract.matches("save a few pages"))
+        XCTAssertEqual(PDFTool.allCases.filter { $0.accepts(2) }, [.merge, .compare])
+        XCTAssertEqual(PDFTool.allCases.filter { $0.accepts(3) }, [.merge])
+    }
+
+    @MainActor
+    func testContinueProtectsEveryOriginal() async throws {
+        let bytes = try PDFTestCase.pdf(labels: ["One", "Two"])
+        let sources = ["a.pdf", "b.pdf"].map { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + $0) }
+        let session = WorkspaceSession()
+        session.open(.merge)
+        let merge = MergeModel()
+        session.attach(merge, to: .merge)
+        merge.files = sources.map { PDFFile(url: $0, data: bytes, pageCount: 2) }
+        let result = PDFResult(data: bytes, suggestedName: "merged.pdf")
+        session.open(.extract, output: result)
+        let extract = ExtractModel(saveDestination: { _ in sources[1] })
+        session.attach(extract, to: .extract)
+        await extract.waitForCompletion()
+        XCTAssertEqual(extract.files.first?.sources, sources)
+        XCTAssertEqual(extract.files.first?.name, "merged.pdf")
+        XCTAssertEqual(extract.thumbnails.count, 2)
+        extract.setSelection([0])
+        extract.prepare()
+        await extract.waitForCompletion()
+        extract.save()
+        await extract.waitForCompletion()
+        XCTAssertEqual(extract.error, PDFError.sourceOverwrite.localizedDescription)
+        XCTAssertNotNil(extract.result)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: sources[1].path))
+    }
+}
+
+extension AppModelTests {
+    @MainActor
+    func testUndoRotationAndMergeOrder() {
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        let rotate = RotateModel()
+        rotate.undoManager = undo
+        rotate.selection = [0]
+        undo.beginUndoGrouping()
+        rotate.rotate(by: 90)
+        undo.endUndoGrouping()
+        undo.undo()
+        XCTAssertFalse(rotate.hasChanges)
+        undo.redo()
+        XCTAssertEqual(rotate.rotations[0], 90)
+
+        let merge = MergeModel()
+        merge.undoManager = undo
+        let files = ["first", "second"].map { PDFFile(url: URL(fileURLWithPath: $0), data: Data(), pageCount: 1) }
+        merge.files = files
+        undo.beginUndoGrouping()
+        merge.nudge(files[0].id, by: 1)
+        undo.endUndoGrouping()
+        XCTAssertEqual(merge.files.first?.id, files[1].id)
+        undo.undo()
+        XCTAssertEqual(merge.files.first?.id, files[0].id)
+    }
 }

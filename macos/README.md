@@ -194,7 +194,7 @@ and discarded on failure; counts can underreport offline use. The website's
 `mac_download_clicked` event measures clicks; downloads initiated directly on GitHub
 are outside that event's coverage.
 
-Uncheck **DipperPDF → Share Analytics with DipperPDF** to stop sending events, cancel pending
+Uncheck **DipperPDF → Settings → Share Analytics with DipperPDF** to stop sending events, cancel pending
 requests, and remove the local analytics ID. Turning sharing back on creates a new
 ID. Previously ingested events are not deleted. No app identity is linked to website
 visitors. PDF tools need no network connection and never wait for analytics.

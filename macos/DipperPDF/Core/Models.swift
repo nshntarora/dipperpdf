@@ -2,6 +2,8 @@ import Foundation
 
 struct PDFFile: Identifiable, Sendable {
     let id = UUID()
+    var originalURLs: [URL] = []
+    var sources: [URL] { originalURLs.isEmpty ? [url] : originalURLs }
     let url: URL
     let data: Data
     let pageCount: Int
@@ -125,6 +127,7 @@ struct WatermarkSettings: Sendable {
 }
 
 struct PDFPreview: Sendable {
+    let pageSize: CGSize
     let imageData: Data
     let pageCount: Int
 }

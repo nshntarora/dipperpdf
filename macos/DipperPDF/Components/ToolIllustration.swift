@@ -21,7 +21,7 @@ struct ToolIllustration: View {
     private func document(output: Bool) -> some View {
         ZStack {
             if (tool == .merge || tool == .compare) && !output || tool == .split && output {
-                sheet(output: output).offset(x: 6, y: -6).opacity(0.5)
+                sheet(output: output).rotationEffect(.degrees(9)).offset(x: 6, y: -5).opacity(0.7)
             }
             sheet(output: output)
         }.frame(width: compact ? 32 : 72, height: compact ? 44 : 96)
@@ -30,12 +30,12 @@ struct ToolIllustration: View {
     private func sheet(output: Bool) -> some View {
         VStack(spacing: compact ? 3 : 7) {
             HStack {
-                RoundedRectangle(cornerRadius: 2).fill(DipperTheme.accent.opacity(0.35))
+                RoundedRectangle(cornerRadius: 2).fill(DipperTheme.accent.opacity(0.75))
                     .frame(width: compact ? 12 : 30, height: compact ? 3 : 5)
                 Spacer(minLength: 0)
             }
             ForEach(0..<3, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 2).fill(DipperTheme.border)
+                RoundedRectangle(cornerRadius: 2).fill(DipperTheme.secondary.opacity(0.65))
                     .frame(height: compact ? 2 : 4)
                     .padding(.trailing, index == 2 ? (compact ? 6 : 14) : 0)
             }
@@ -49,12 +49,12 @@ struct ToolIllustration: View {
         .padding(compact ? 5 : 10)
         .frame(width: compact ? 28 : 62, height: compact ? 38 : 84)
         .background(DipperTheme.surface, in: RoundedRectangle(cornerRadius: compact ? 3 : 6))
-        .overlay(RoundedRectangle(cornerRadius: compact ? 3 : 6).strokeBorder(DipperTheme.border))
+        .overlay(RoundedRectangle(cornerRadius: compact ? 3 : 6).strokeBorder(DipperTheme.secondary.opacity(0.8)))
         .overlay {
             if output {
                 switch tool {
                 case .redact:
-                    Rectangle().fill(Color.black).frame(width: compact ? 17 : 40, height: compact ? 4 : 10)
+                    Rectangle().fill(DipperTheme.ink).frame(width: compact ? 17 : 40, height: compact ? 4 : 10)
                         .offset(y: compact ? -4 : -9)
                 case .compare:
                     Image(systemName: "plus.forwardslash.minus").foregroundStyle(DipperTheme.accent)
@@ -89,6 +89,7 @@ struct ToolIllustration: View {
                 Image(systemName: "lock.fill").foregroundStyle(DipperTheme.accent)
             }
         }
+        .foregroundStyle(DipperTheme.ink)
         .rotationEffect(.degrees(tool == .rotate && !output ? -90 : 0))
         .scaleEffect(tool == .compress && output ? 0.8 : 1)
     }

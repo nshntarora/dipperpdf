@@ -41,7 +41,17 @@ final class RotateModel: ToolModel {
     }
     func rotate(by degrees: Int) {
         guard !busy else { return }
-        for index in selection { rotations[index] = ((rotations[index, default: 0] + degrees) % 360 + 360) % 360 }
+        var next = rotations
+        for index in selection { next[index] = ((rotations[index, default: 0] + degrees) % 360 + 360) % 360 }
+        apply(next)
+    }
+
+    private func apply(_ next: [Int: Int]) {
+        guard !busy else { return }
+        let previous = rotations
+        undoManager?.registerUndo(withTarget: self) { $0.apply(previous) }
+        undoManager?.setActionName("Rotate Pages")
+        rotations = next
         result = nil; status = nil
     }
     var hasChanges: Bool { rotations.values.contains { $0 != 0 } }

@@ -22,6 +22,11 @@ struct CompareView: View {
                 }
                 if model.files.count == 2 {
                     Button("Swap original and revised", action: model.swap)
+                    HStack(alignment: .top) {
+                        ForEach(model.files) { file in
+                            PDFPreviewView(data: file.data, height: 245, caption: file.name, shortcuts: false)
+                        }
+                    }
                 } else {
                     Label("Add two PDFs: original first, revised second.", systemImage: "info.circle")
                         .foregroundStyle(DipperTheme.secondary)

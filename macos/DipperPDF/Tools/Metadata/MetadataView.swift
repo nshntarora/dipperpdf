@@ -13,14 +13,18 @@ struct MetadataView: View {
                 Text("Clearing metadata does not remove personal information from pages or other embedded data.")
                     .font(.caption).foregroundStyle(DipperTheme.secondary)
             }
-            if model.result != nil {
-                ToolSettingsSection(title: "Metadata changes") {
-                    comparison("Title", model.originalMetadata.title, model.outputMetadata.title)
-                    comparison("Author", model.originalMetadata.author, model.outputMetadata.author)
-                    comparison("Subject", model.originalMetadata.subject, model.outputMetadata.subject)
-                    comparison("Keywords", model.originalMetadata.keywords.joined(separator: ", "), model.outputMetadata.keywords.joined(separator: ", "))
-                }
-            }
+        }
+    }
+}
+
+struct MetadataChanges: View {
+    @ObservedObject var model: MetadataModel
+    var body: some View {
+        ToolSettingsSection(title: "Metadata changes") {
+            comparison("Title", model.originalMetadata.title, model.outputMetadata.title)
+            comparison("Author", model.originalMetadata.author, model.outputMetadata.author)
+            comparison("Subject", model.originalMetadata.subject, model.outputMetadata.subject)
+            comparison("Keywords", model.originalMetadata.keywords.joined(separator: ", "), model.outputMetadata.keywords.joined(separator: ", "))
         }
     }
 

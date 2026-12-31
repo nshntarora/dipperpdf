@@ -2,6 +2,7 @@ import SwiftUI
 
 @MainActor
 class ToolModel: ObservableObject {
+    weak var undoManager: UndoManager?
     @Published var files: [PDFFile] = []
     @Published var result: PDFResult? {
         didSet {
@@ -52,6 +53,17 @@ class ToolModel: ObservableObject {
         }
     }
 
+    func confirmDiscard() -> Bool {
+        guard savedURL == nil, !preparedOutputs.isEmpty || files.contains(where: { !$0.originalURLs.isEmpty }) ||
+            (self as? RotateModel)?.hasChanges == true || (self is MergeModel && files.count > 1) else { return true }
+        let alert = NSAlert()
+        alert.messageText = "Discard unsaved changes?"
+        alert.informativeText = "Your original files will stay unchanged."
+        alert.addButton(withTitle: "Keep Working")
+        alert.addButton(withTitle: "Discard Changes")
+        return alert.runModal() == .alertSecondButtonReturn
+    }
+
     func cancel() { job?.cancel() }
 
     func add(_ urls: [URL], multiple: Bool) {
@@ -66,11 +78,23 @@ class ToolModel: ObservableObject {
             }
             try Task.checkCancellation()
             if !loaded.isEmpty {
+                self.undoManager?.removeAllActions(withTarget: self)
                 self.files = multiple ? self.files + loaded : loaded
                 self.invalidateResult()
                 try await self.inputsChanged()
             }
             if !failures.isEmpty { self.error = failures.joined(separator: "\n\n") }
+        }
+    }
+
+    func continueWith(_ output: PDFResult, sources: [URL]) {
+        run(stage: "Opening PDF…", kind: .load) {
+            let url = URL(fileURLWithPath: "/").appendingPathComponent(output.suggestedName)
+            let file = try await PDFEngine.shared.snapshot(output.data, url: url, sources: sources)
+            try Task.checkCancellation()
+            self.files = [file]
+            self.invalidateResult()
+            try await self.inputsChanged()
         }
     }
 
@@ -84,7 +108,7 @@ class ToolModel: ObservableObject {
 
     func save() {
         guard !busy, let result, let url = saveDestination(result.suggestedName) else { return }
-        let sources = files.map(\.url)
+        let sources = files.flatMap(\.sources)
         run(stage: "Saving…", kind: .save) {
             try await PDFEngine.shared.save(result, to: url, sources: sources)
             self.report(1)

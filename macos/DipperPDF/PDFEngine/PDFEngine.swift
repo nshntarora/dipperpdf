@@ -13,8 +13,12 @@ actor PDFEngine {
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         let data: Data
         do { data = try Data(contentsOf: url) } catch { throw PDFError.permission }
+        return try snapshot(data, url: url)
+    }
+
+    func snapshot(_ data: Data, url: URL, sources: [URL] = []) throws -> PDFFile {
         let doc = try document(data)
-        return PDFFile(url: url, data: data, pageCount: doc.pageCount)
+        return PDFFile(originalURLs: sources, url: url, data: data, pageCount: doc.pageCount)
     }
 
     private func document(_ data: Data) throws -> PDFDocument {
@@ -639,7 +643,9 @@ actor PDFEngine {
         }
         try Task.checkCancellation()
         guard let png else { throw PDFError.processing }
-        return PDFPreview(imageData: png, pageCount: doc.pageCount)
+        let bounds = page.bounds(for: .cropBox)
+        let size = page.rotation % 180 == 0 ? bounds.size : CGSize(width: bounds.height, height: bounds.width)
+        return PDFPreview(pageSize: size, imageData: png, pageCount: doc.pageCount)
     }
 
     func thumbnails(_ file: PDFFile, receive: @Sendable (Int, Data) async -> Void) async throws {

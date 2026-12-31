@@ -50,7 +50,7 @@ export default function PrivacyPage() {
         exclude document contents, filenames, paths, passwords, and error messages.
         Person profiles and location enrichment are disabled; PostHog receives your network IP
         address in transit. App identifiers are not linked to website visitors.
-        Turn off DipperPDF → Share Analytics with DipperPDF in the app menu to stop
+        Turn off DipperPDF → Settings → Share Analytics with DipperPDF to stop
         sending events and clear the local identifier. Reenabling creates a new
         identifier; previously received events are not deleted.
       </p>

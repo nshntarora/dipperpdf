@@ -38,7 +38,7 @@ struct CropView: View {
                         Label(PDFError.croppingSettings.localizedDescription, systemImage: "exclamationmark.triangle")
                             .font(.caption).foregroundStyle(DipperTheme.secondary)
                     }
-                }
+                }.onAppear { invalidFields.removeAll() }
             }
         }
     }

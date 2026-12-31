@@ -31,19 +31,25 @@ enum DipperToolArtwork {
 }
 
 enum DipperTheme {
-    static let titleFont = Font.largeTitle.bold()
-    static let headingFont = Font.headline
-    static let bodyFont = Font.callout
-    static let captionFont = Font.caption
-    static let actionFont = Font.system(size: 15, weight: .semibold)
-    static let controlSize = ControlSize.large
+    static func sans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .system(size: size, weight: weight)
+    }
+
+    static let displayFont = sans(27, weight: .semibold)
+    static let titleFont = sans(22, weight: .semibold)
+    static let headingFont = sans(15, weight: .semibold)
+    static let bodyFont = sans(14)
+    static let captionFont = sans(12)
+    static let actionFont = sans(14, weight: .semibold)
+    static let overlineFont = sans(11, weight: .bold)
+    static let controlSize = ControlSize.regular
     static let warning = adaptive(light: 0x8A4C1E, dark: 0xE2B175)
     static let success = accent
-    static let workspacePadding: CGFloat = 28
-    static let surfacePadding: CGFloat = 22
+    static let workspacePadding: CGFloat = 24
+    static let surfacePadding: CGFloat = 16
     static let sectionSpacing: CGFloat = 24
-    static let radius: CGFloat = 16
-    static let controlRadius: CGFloat = 12
+    static let radius: CGFloat = 12
+    static let controlRadius: CGFloat = 9
 
     static let plumage = Color(red: 0.28, green: 0.18, blue: 0.13)
     static let wing = Color(red: 0.39, green: 0.27, blue: 0.20)

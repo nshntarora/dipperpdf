@@ -1,6 +1,16 @@
 import SwiftUI
+import QuickLook
 
 struct ToolWorkspace<Content: View>: View {
+    @AppStorage(FilePanels.showInFinderKey) private var showInFinderAfterSaving = false
+    @Environment(\.undoManager) private var undoManager
+    @Environment(\.workspaceSession) private var session
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var quickLook: URL?
+    @State private var showInspector = true
+    @State private var targeted = false
+    @State private var editing = false
+    @State private var resetID = UUID()
     let tool: PDFTool
     @ObservedObject var model: ToolModel
     var canPrepare = true
@@ -8,92 +18,187 @@ struct ToolWorkspace<Content: View>: View {
     let prepare: () -> Void
     @ViewBuilder let content: () -> Content
 
+    private var multiple: Bool { tool == .merge || tool == .compare }
+    private var visual: Bool { [.watermark, .number, .crop, .redact].contains(tool) }
+    private var ready: Bool { !model.preparedOutputs.isEmpty && !editing }
+    private var saveTitle: String { tool == .split ? "Save PDFs…" : tool == .text ? "Save Text…" : "Save PDF…" }
+
     var body: some View {
-        ScrollViewReader { reader in
+        VStack(spacing: 0) {
+            if model.files.isEmpty {
+                ScrollView {
+                    VStack(spacing: 28) {
+                        HStack { ToolHeader(tool: tool); ToolIllustration(tool: tool) }
+                        FileDropZone(multiple: multiple, disabled: model.busy, receive: add)
+                    }.padding(32).frame(maxWidth: 740).frame(maxWidth: .infinity)
+                }
+            } else if ready {
+                ScrollView {
+                    VStack(spacing: 20) {
+                        if let url = model.savedURL {
+                            Image(systemName: "checkmark.circle.fill").font(.system(size: 48)).foregroundStyle(DipperTheme.success)
+                            ToolStatus(model: model).draggable(url)
+                            Button("Start Again") { session?.open(tool) }
+                        } else {
+                            if let metadata = model as? MetadataModel { MetadataChanges(model: metadata) }
+                            ToolResultSection(tool: tool, model: model, detail: resultDetail)
+                        }
+                    }.padding(24).frame(maxWidth: 980).frame(maxWidth: .infinity)
+                }
+            } else {
+                documentBar
+                Divider()
+                editor.disabled(model.busy)
+            }
+            if model.savedURL == nil || !ready {
+                ToolStatus(model: model)
+            }
+            Divider()
+            actions
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: ready)
+        .onAppear {
+            model.trackUsage = { [tool] count in
+                Analytics.shared.recordFilesProcessed(tool: tool.rawValue, count: count)
+            }
+            model.undoManager = undoManager
+            session?.attach(model, to: tool)
+        }
+        .onDisappear {
+            model.undoManager?.removeAllActions(withTarget: model)
+            model.cancel()
+        }
+        .onChange(of: model.savedURL) { _, url in
+            if let url, showInFinderAfterSaving { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        }
+        .quickLookPreview($quickLook)
+        .overlay {
+            if targeted {
+                RoundedRectangle(cornerRadius: 12).strokeBorder(DipperTheme.accent, lineWidth: 3).padding(6).allowsHitTesting(false)
+            }
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !model.busy, !ready, !urls.isEmpty, urls.allSatisfy(\.isFileURL) else { return false }
+            add(urls)
+            return true
+        } isTargeted: { targeted = $0 && !model.busy && !ready }
+    }
+
+    private func add(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        guard tool.accepts(urls.count) else { model.error = "Choose one PDF for this tool."; return }
+        if !multiple && !model.files.isEmpty && !model.confirmDiscard() { return }
+        editing = false
+        model.add(urls, multiple: multiple)
+    }
+
+    private var documentBar: some View {
+        HStack(spacing: 12) {
+            if multiple {
+                Text("\(model.files.count) files · \(model.files.reduce(0) { $0 + $1.pageCount }) pages").font(.headline)
+                Spacer()
+            } else if let file = model.files.first {
+                FileSummary(file: file, locked: tool == .unlock)
+                if tool != .unlock && file.originalURLs.isEmpty {
+                    Button { quickLook = file.url } label: { Label("Quick Look", systemImage: "eye").labelStyle(.iconOnly) }
+                        .keyboardShortcut(.space, modifiers: []).help("Quick Look original file")
+                }
+            }
+            if tool != .compare || model.files.count < 2 {
+                Button(multiple ? "Add PDFs…" : "Replace…") { add(FilePanels.open(multiple: multiple)) }
+                    .keyboardShortcut("o")
+            }
+            if visual {
+                Button { showInspector.toggle() } label: { Label("Toggle settings", systemImage: "sidebar.right").labelStyle(.iconOnly) }
+                    .help("Toggle settings")
+            }
+        }.disabled(model.busy).padding(.horizontal, 20).padding(.vertical, 8).background(DipperTheme.surface)
+    }
+
+    @ViewBuilder private var editor: some View {
+        if visual, let file = model.files.first {
+            GeometryReader { geo in
+                HStack(spacing: 0) {
+                    if geo.size.width >= 740 || !showInspector {
+                        PDFPreviewView(data: file.data, draft: model, height: max(220, geo.size.height - 92))
+                            .id(file.id).padding(16).frame(maxWidth: .infinity)
+                    }
+                    if showInspector {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 14) {
+                                if geo.size.width < 740 {
+                                    PDFPreviewView(data: file.data, draft: model).id(file.id)
+                                }
+                                content().id(file.id).id(resetID)
+                                Button("Reset to Defaults") {
+                                    resetID = UUID()
+                                    (model as? CropModel)?.update(CropSettings(lastPage: file.pageCount))
+                                    (model as? NumberModel)?.update(PageNumberSettings(lastPage: file.pageCount))
+                                    (model as? WatermarkModel)?.update(WatermarkSettings(lastPage: file.pageCount))
+                                    (model as? RedactModel)?.update(RedactionSettings(lastPage: file.pageCount))
+                                }
+                            }.padding(12)
+                        }.frame(maxWidth: geo.size.width >= 740 ? 392 : .infinity)
+                            .background(DipperTheme.surface)
+                    }
+                }
+            }
+        } else {
             ScrollView {
-                VStack(alignment: .leading, spacing: DipperTheme.sectionSpacing) {
-                    HStack(alignment: .center, spacing: 24) {
-                        ToolHeader(title: tool.title, detail: tool.subtitle)
-                        ToolIllustration(tool: tool)
+                VStack(alignment: .leading, spacing: 16) {
+                    if [.compress, .reverse, .repair, .text, .annotations].contains(tool), let file = model.files.first {
+                        PDFPreviewView(data: file.data, height: 230, caption: "Original PDF").id(file.id)
                     }
-                    PDFInputSection(model: model, multiple: tool == .merge || tool == .compare,
-                                    locked: tool == .unlock, canAdd: tool != .compare || model.files.count < 2)
-                    if !model.files.isEmpty {
-                        content().id(model.files.first?.id).disabled(model.busy)
-                        if !model.preparedOutputs.isEmpty {
-                            ToolResultSection(tool: tool, model: model, detail: resultDetail).id("prepared-result")
-                        }
-                    }
-                    ToolStatus(model: model).id("tool-status")
-                }
-                .padding(DipperTheme.workspacePadding)
-                .frame(maxWidth: 1000, alignment: .leading)
-                .frame(maxWidth: .infinity)
-            }
-            .onChange(of: model.preparedOutputs.isEmpty) { _, empty in
-                if !empty { reader.scrollTo("prepared-result", anchor: .top) }
-            }
-            .onAppear {
-                model.trackUsage = { [tool] count in
-                    Analytics.shared.recordFilesProcessed(tool: tool.rawValue, count: count)
-                }
-                if !model.preparedOutputs.isEmpty { reader.scrollTo("prepared-result", anchor: .top) }
-            }
-            .onChange(of: model.savedURL) { _, url in
-                if url != nil { reader.scrollTo("tool-status", anchor: .bottom) }
+                    content().id(multiple ? nil : model.files.first?.id)
+                }.padding(20).frame(maxWidth: [.compress, .unlock, .reverse, .repair].contains(tool) ? 660 : 1200)
+                    .frame(maxWidth: .infinity)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            HStack(spacing: 16) {
-                if model.busy {
-                    ProgressView(value: model.progress).frame(width: 120)
-                    Text(model.stage).font(DipperTheme.bodyFont).foregroundStyle(DipperTheme.secondary)
-                    Spacer()
-                    Button("Cancel", action: model.cancel).keyboardShortcut(.cancelAction)
-                } else {
-                    Button(action: prepare) {
-                        Label {
-                            Text(model.preparedOutputs.isEmpty ? tool.title : "Prepare Again")
-                        } icon: {
-                            tool.icon
-                        }
-                    }
-                    .buttonStyle(ToolActionStyle(prominent: model.preparedOutputs.isEmpty))
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .disabled(model.files.isEmpty || !canPrepare)
-                    Spacer()
-                    if !model.preparedOutputs.isEmpty {
-                        Button(action: model.save) { Label(saveTitle, systemImage: "square.and.arrow.down") }
-                            .buttonStyle(ToolActionStyle()).keyboardShortcut("s")
-                    }
-                }
-            }
-            .padding(.horizontal, DipperTheme.workspacePadding).padding(.vertical, 16)
-            .background(DipperTheme.surface)
-            .overlay(alignment: .top) { Rectangle().fill(DipperTheme.border).frame(height: 1) }
-        }
-        .onDisappear { model.cancel() }
     }
 
-    private var saveTitle: String {
-        tool == .split ? "Save PDFs…" : tool == .text ? "Save Text…" : "Save PDF…"
-    }
-}
-
-struct PDFInputSection: View {
-    @ObservedObject var model: ToolModel
-    var multiple = false
-    var locked = false
-    var canAdd = true
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("PDF input", systemImage: "doc").font(DipperTheme.headingFont)
-            if !multiple, let file = model.files.first { FileSummary(file: file, locked: locked) }
-            FileDropZone(multiple: multiple, compact: !model.files.isEmpty, disabled: model.busy || !canAdd) {
-                model.add($0, multiple: multiple)
-            }
+    private var actionTitle: String {
+        if let remove = model as? RemoveModel, !remove.selection.isEmpty {
+            return "Remove \(remove.selection.count) " + (remove.selection.count == 1 ? "Page" : "Pages")
         }
+        if let extract = model as? ExtractModel, !extract.selection.isEmpty {
+            return "Extract \(extract.selection.count) " + (extract.selection.count == 1 ? "Page" : "Pages")
+        }
+        return editing ? "Update Preview" : tool.title
+    }
+
+    private var actions: some View {
+        HStack(spacing: 12) {
+            Link(destination: tool.helpURL) { Label("Help", systemImage: "questionmark.circle") }.help("Open the online guide")
+            Spacer()
+            if model.busy {
+                ProgressView(value: model.progress).frame(width: 110)
+                Text(model.stage)
+                Button("Cancel", action: model.cancel).keyboardShortcut(.cancelAction)
+            } else if ready {
+                Button("Edit Settings") { editing = true; showInspector = true }
+                if let result = model.result, tool != .text, session != nil {
+                    Menu("Continue with") {
+                        ForEach(PDFTool.allCases.filter { $0 != .unlock && $0 != tool }) { next in
+                            Button(next.title) { session?.open(next, output: result) }
+                        }
+                    }.fixedSize()
+                }
+                if model.savedURL == nil {
+                    Button(saveTitle, action: model.save).buttonStyle(ToolActionStyle()).keyboardShortcut("s")
+                }
+            } else if !model.files.isEmpty {
+                if let remove = model as? RemoveModel {
+                    Text("\(remove.remainingCount) pages will remain").foregroundStyle(DipperTheme.secondary)
+                } else if !editing {
+                    Text("Your originals stay unchanged.").foregroundStyle(DipperTheme.secondary)
+                }
+                if editing && !model.preparedOutputs.isEmpty {
+                    Button("Back to Review") { editing = false }
+                }
+                Button(actionTitle) { editing = false; prepare() }
+                    .buttonStyle(ToolActionStyle()).keyboardShortcut(.return, modifiers: .command).disabled(!canPrepare)
+            }
+        }.padding(.horizontal, 20).padding(.vertical, 12).background(DipperTheme.surface)
     }
 }
 
@@ -117,7 +222,7 @@ struct ToolFieldRow<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text(label).frame(width: 140, alignment: .leading)
+            Text(label).frame(width: 110, alignment: .leading)
             content().frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -129,7 +234,7 @@ struct PageRangeFields: View {
     @Binding var last: Int
     var body: some View {
         ToolFieldRow(label: "Page range") {
-            HStack {
+            VStack(alignment: .leading) {
                 Stepper("From \(first)", value: $first, in: 1...count)
                 Stepper("To \(last)", value: $last, in: 1...count)
             }
@@ -146,9 +251,20 @@ struct ToolResultSection: View {
     @ObservedObject var model: ToolModel
     var detail: String?
     @State private var selectedOutput = 0
+    @State private var original = false
 
     var body: some View {
-        ToolSettingsSection(title: "Result ready", detail: "Save a new copy. Your original files stay unchanged.") {
+        ToolSettingsSection(title: "Review before saving", detail: "Your original files stay unchanged.") {
+            if tool == .compress, let file = model.files.first, let output = model.result {
+                let ratio = Double(output.data.count) / Double(max(1, file.data.count))
+                Text(ratio == 1 ? "Already optimized" : (1 - ratio).formatted(.percent.precision(.fractionLength(0...1))) + " smaller")
+                    .font(DipperTheme.displayFont)
+                ProgressView(value: ratio).accessibilityLabel("Compressed size relative to original")
+                Picker("Compare quality", selection: $original) {
+                    Text("Original").tag(true)
+                    Text("Compressed").tag(false)
+                }.pickerStyle(.segmented)
+            }
             if let detail { Text(detail).font(DipperTheme.bodyFont).foregroundStyle(DipperTheme.secondary) }
             if model.preparedOutputs.count > 1 {
                 Picker("Output file", selection: $selectedOutput) {
@@ -171,13 +287,19 @@ struct ToolResultSection: View {
                         .font(DipperTheme.captionFont).foregroundStyle(DipperTheme.secondary)
                 }
                 if tool == .text {
+                    Button("Copy Text") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(String(decoding: output.data, as: UTF8.self), forType: .string)
+                    }
                     ScrollView {
                         Text(String(decoding: output.data, as: UTF8.self))
                             .font(.system(.body, design: .monospaced)).textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading).padding(16)
                     }.frame(height: 340).background(DipperTheme.background, in: RoundedRectangle(cornerRadius: 12))
                 } else {
-                    PDFPreviewView(data: output.data).id(selectedOutput)
+                    PDFPreviewView(data: original ? model.files.first?.data ?? output.data : output.data,
+                                   caption: original ? "Original PDF" : "Output preview")
+                        .id(original ? -1 : selectedOutput)
                 }
             }
         }

@@ -24,7 +24,7 @@ The password field clears after successful preparation and when you leave the to
 
 The website is separate from the native app and does not accept PDF uploads. Its deployment can enable PostHog analytics for website page views and download clicks. Download clicks measure intent, not completed downloads. The Mac app separately shares analytics with DipperPDF through PostHog: app opens and the number of input files processed by each tool after successful preparation, using a random installation identifier, app version, platform, tool name, and input file count. A merge counts each input PDF; a split counts its single input PDF regardless of how many outputs it creates. Reprocessing counts as another use. Imports, tool navigation, saves, failures, and cancellations do not send events. It never sends PDF data, filenames, paths, passwords, or error messages. Person profiles and location enrichment are disabled, although the analytics provider receives the network IP address in transit.
 
-Turn off **DipperPDF → Share Analytics with DipperPDF** in the app menu to stop sending events and clear the local identifier. Previously sent events remain with the provider. Turning sharing back on creates a new identifier. Website visitors and app installations are not linked.
+Turn off **DipperPDF → Settings → Share Analytics with DipperPDF** to stop sending events and clear the local identifier. Previously sent events remain with the provider. Turning sharing back on creates a new identifier. Website visitors and app installations are not linked.
 
 ## Before sharing a result
 

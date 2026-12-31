@@ -1,34 +1,96 @@
 import SwiftUI
 import AppKit
 import Foundation
+import CoreText
 
 @main
 struct DipperPDFApp: App {
     @NSApplicationDelegateAdaptor(DipperAppDelegate.self) private var appDelegate
-    @AppStorage(Analytics.enabledKey) private var shareAnonymousUsage = true
     @FocusedValue(\.selectAllPages) private var selectAllPages
+    init() {
+        for url in Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: "Fonts") ?? [] {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             AppShell().frame(minWidth: 900, minHeight: 650)
                 .tint(DipperTheme.accent)
-                .foregroundStyle(DipperTheme.ink)
         }
-        .defaultSize(width: 1050, height: 800)
+        .defaultSize(width: 1160, height: 800)
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button("About DipperPDF") { appDelegate.showAboutPanel() }
-            }
-            CommandGroup(after: .appInfo) {
-                Toggle("Share Analytics with DipperPDF", isOn: Binding(
-                    get: { shareAnonymousUsage },
-                    set: { shareAnonymousUsage = $0; Analytics.shared.setEnabled($0) }
-                ))
-                .help("Share app opens and the number of files processed by each tool with DipperPDF. Never shares PDFs, filenames, or passwords.")
             }
             CommandGroup(after: .pasteboard) {
                 Button("Select All Pages") { selectAllPages?() }
                     .keyboardShortcut("a").disabled(selectAllPages == nil)
             }
+        }
+
+        Settings {
+            DipperSettingsView()
+        }
+    }
+}
+
+private struct DipperSettingsView: View {
+    @AppStorage(Analytics.enabledKey) private var shareAnonymousUsage = true
+    @AppStorage(FilePanels.showInFinderKey) private var showInFinder = false
+    @AppStorage(FilePanels.exportFolderKey) private var exportFolder: Data?
+    @State private var folderError: String?
+
+    var body: some View {
+        VStack(spacing: DipperTheme.sectionSpacing) {
+            ToolSettingsSection(title: "Saving") {
+                ToolFieldRow(label: "Default export folder") {
+                    HStack {
+                        Button("Choose…", action: chooseFolder)
+                        if exportFolder != nil {
+                            Button("Reset") { exportFolder = nil }
+                        }
+                    }
+                }
+                Text(folderDescription)
+                    .font(DipperTheme.bodyFont)
+                    .foregroundStyle(DipperTheme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                Toggle("Show in Finder after saving", isOn: $showInFinder)
+            }
+            ToolSettingsSection(title: "Privacy", detail: "Share app opens and the number of files processed by each tool. PDFs, filenames, and passwords stay private.") {
+                Toggle("Share Analytics with DipperPDF", isOn: Binding(
+                    get: { shareAnonymousUsage },
+                    set: { shareAnonymousUsage = $0; Analytics.shared.setEnabled($0) }
+                ))
+            }
+        }
+        .padding(DipperTheme.workspacePadding)
+        .frame(width: 500)
+        .background(DipperTheme.background)
+        .foregroundStyle(DipperTheme.ink)
+        .tint(DipperTheme.accent)
+        .alert("Unable to set the export folder", isPresented: Binding(
+            get: { folderError != nil },
+            set: { if !$0 { folderError = nil } }
+        )) {
+            Button("OK") { folderError = nil }
+        } message: { Text(folderError ?? "") }
+    }
+
+    private var folderDescription: String {
+        guard let exportFolder else { return "Use the folder suggested by macOS." }
+        var stale = false
+        return FilePanels.resolveFolder(exportFolder, stale: &stale)?.path ?? "Folder unavailable. Choose another folder or reset."
+    }
+
+    private func chooseFolder() {
+        guard let url = FilePanels.folder(title: "Choose a default export folder", prompt: "Choose") else { return }
+        do {
+            exportFolder = try FilePanels.bookmark(for: url)
+        } catch {
+            folderError = error.localizedDescription
         }
     }
 }
@@ -83,7 +145,7 @@ private struct DipperAboutView: View {
 
             VStack(spacing: 6) {
                 Text("DipperPDF")
-                    .font(.system(size: 28, weight: .bold))
+                    .font(DipperTheme.displayFont)
                 Text(versionText)
                     .font(DipperTheme.bodyFont)
                     .foregroundStyle(DipperTheme.secondary)
@@ -96,7 +158,7 @@ private struct DipperAboutView: View {
             VStack(alignment: .leading, spacing: 12) {
                 aboutDetail("lock.fill", title: "Your PDFs stay private", detail: "Files are processed locally and are never uploaded.")
                 aboutDetail("doc.on.doc", title: "Originals stay protected", detail: "Every tool saves a separate output file.")
-                aboutDetail("person.crop.circle.badge.checkmark", title: "Sharing analytics is optional", detail: "Turn off Share Analytics with DipperPDF in the app menu at any time.")
+                aboutDetail("person.crop.circle.badge.checkmark", title: "Sharing analytics is optional", detail: "Turn off Share Analytics with DipperPDF in Settings at any time.")
             }
             .padding(18)
             .toolSurface()
@@ -106,7 +168,7 @@ private struct DipperAboutView: View {
                 Link("Get help", destination: URL(string: "https://dipperpdf.com/docs")!)
                 Link("Report an issue", destination: URL(string: "https://github.com/nshntarora/dipperpdf/issues")!)
             }
-            .font(.callout)
+            .font(DipperTheme.bodyFont)
 
             Text("© \(Calendar.current.component(.year, from: .now)) DipperPDF")
                 .font(DipperTheme.captionFont)
@@ -137,7 +199,7 @@ private struct DipperAboutView: View {
                 .frame(width: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
+                Text(title).font(DipperTheme.headingFont)
                 Text(detail)
                     .font(DipperTheme.bodyFont)
                     .foregroundStyle(DipperTheme.secondary)

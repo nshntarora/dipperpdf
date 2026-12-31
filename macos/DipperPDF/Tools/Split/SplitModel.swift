@@ -52,7 +52,7 @@ final class SplitModel: ToolModel {
         let outputs = outputs
         run(stage: "Saving PDFs…", kind: .save) {
             let destination = try await PDFEngine.shared.saveSplit(outputs, in: folder,
-                name: file.url.deletingPathExtension().lastPathComponent + "-split", sources: [file.url]) { value in
+                name: file.url.deletingPathExtension().lastPathComponent + "-split", sources: file.sources) { value in
                 await self.report(value)
             }
             self.savedURL = destination

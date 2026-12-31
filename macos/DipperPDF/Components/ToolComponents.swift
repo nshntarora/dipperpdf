@@ -13,17 +13,17 @@ struct FileSummary: View {
                     .font(DipperTheme.bodyFont).foregroundStyle(DipperTheme.secondary)
             }
             Spacer()
-        }.padding(18).toolSurface()
+        }
     }
 }
 
 struct ToolHeader: View {
-    let title: String
-    let detail: String
+    let tool: PDFTool
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(DipperTheme.titleFont)
-            Text(detail).font(.title3).foregroundStyle(DipperTheme.secondary)
+            Text(tool.title).font(DipperTheme.titleFont).tracking(-0.9)
+            Text(tool.subtitle).font(DipperTheme.sans(16)).foregroundStyle(DipperTheme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -41,10 +41,11 @@ struct ToolStatus: View {
                         Text("Saved successfully").font(DipperTheme.headingFont)
                         Text(url.lastPathComponent).font(.callout.weight(.medium))
                             .textSelection(.enabled)
-                        Text(url.path).font(DipperTheme.captionFont).foregroundStyle(DipperTheme.secondary)
+                        Text(url.deletingLastPathComponent().path).font(DipperTheme.captionFont).foregroundStyle(DipperTheme.secondary)
                             .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
+                    Button("Open") { NSWorkspace.shared.open(url) }
                     Button("Show in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting([url])
                     }.controlSize(DipperTheme.controlSize)
@@ -76,10 +77,10 @@ struct ToolActionStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(DipperTheme.actionFont)
-            .padding(.horizontal, 24)
-            .frame(minWidth: 170, minHeight: 48)
-            .foregroundStyle(prominent ? DipperTheme.white : DipperTheme.ink)
-            .background(prominent ? DipperTheme.plumage : DipperTheme.surface, in: RoundedRectangle(cornerRadius: DipperTheme.controlRadius))
+            .padding(.horizontal, 16)
+            .frame(minWidth: 110, minHeight: 36)
+            .foregroundStyle(prominent ? DipperTheme.background : DipperTheme.ink)
+            .background(prominent ? DipperTheme.accent : DipperTheme.surface, in: RoundedRectangle(cornerRadius: DipperTheme.controlRadius))
             .overlay(RoundedRectangle(cornerRadius: DipperTheme.controlRadius).strokeBorder(prominent ? DipperTheme.accent : DipperTheme.border, lineWidth: 1))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
             .contentShape(RoundedRectangle(cornerRadius: DipperTheme.controlRadius))

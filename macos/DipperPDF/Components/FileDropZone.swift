@@ -17,24 +17,30 @@ struct FileDropZone: View {
                 if compact {
                     HStack(spacing: 12) {
                         Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(.tint)
-                        Text(multiple ? "Add PDFs…" : "Replace PDF…").font(.callout.weight(.medium))
+                        Text(multiple ? "Add PDFs…" : "Replace PDF…").font(DipperTheme.headingFont)
                         Spacer()
-                        Text("Drop here or browse").font(.caption).foregroundStyle(DipperTheme.secondary)
-                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(DipperTheme.secondary)
+                        Text("Drop here or browse").font(DipperTheme.captionFont).foregroundStyle(DipperTheme.secondary)
+                        Image(systemName: "chevron.right").font(DipperTheme.captionFont).foregroundStyle(DipperTheme.secondary)
                     }
                 } else {
-                    VStack(spacing: 14) {
-                        Image(systemName: "doc.badge.plus").font(.system(size: 40, weight: .light)).foregroundStyle(.tint)
-                        Text(multiple ? "Drop PDFs here" : "Drop a PDF here").font(.title3.weight(.semibold))
-                        Text(multiple ? "Choose PDFs…" : "Choose PDF…").font(.callout).foregroundStyle(DipperTheme.secondary)
-                        Text("PDF files · Processed on your Mac").font(.caption).foregroundStyle(DipperTheme.secondary)
+                    VStack(spacing: 12) {
+                        Image(systemName: "doc.badge.plus")
+                            .font(.system(size: 40, weight: .light))
+                            .foregroundStyle(DipperTheme.accent)
+                            .accessibilityHidden(true)
+                        Text(multiple ? "Drop PDFs here" : "Drop a PDF here").font(DipperTheme.sans(19, weight: .medium))
+                        Text(multiple ? "Choose PDFs…" : "Choose PDF…").font(DipperTheme.actionFont)
+                            .padding(.horizontal, 20).padding(.vertical, 9)
+                            .foregroundStyle(DipperTheme.background)
+                            .background(DipperTheme.accent, in: RoundedRectangle(cornerRadius: DipperTheme.controlRadius))
+                        Text("PDF files · Processed on your Mac").font(DipperTheme.captionFont).foregroundStyle(DipperTheme.secondary)
                     }
                 }
             }
-            .frame(maxWidth: .infinity).padding(compact ? 18 : 36)
+            .frame(maxWidth: .infinity).padding(compact ? 12 : 20)
             .background(targeted ? DipperTheme.selection : DipperTheme.surface)
-            .clipShape(RoundedRectangle(cornerRadius: DipperTheme.controlRadius))
-            .overlay(RoundedRectangle(cornerRadius: DipperTheme.controlRadius).strokeBorder(targeted ? DipperTheme.accent : DipperTheme.border, style: StrokeStyle(lineWidth: targeted ? 2 : 1, dash: [6])))
+            .clipShape(RoundedRectangle(cornerRadius: DipperTheme.radius))
+            .overlay(RoundedRectangle(cornerRadius: DipperTheme.radius).strokeBorder(targeted ? DipperTheme.accent : DipperTheme.border, style: StrokeStyle(lineWidth: targeted ? 2 : 1, dash: [6])))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

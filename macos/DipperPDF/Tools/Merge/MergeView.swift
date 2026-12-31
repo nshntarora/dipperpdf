@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 struct MergeView: View {
     @StateObject private var model: MergeModel
     init(model: MergeModel = MergeModel()) { _model = StateObject(wrappedValue: model) }
+    @State private var expanded: UUID?
     @State private var dragged: UUID?
 
     var body: some View {
@@ -14,6 +15,9 @@ struct MergeView: View {
                     HStack(spacing: 12) {
                         Text("\(index + 1)").monospacedDigit().foregroundStyle(DipperTheme.secondary).frame(width: 24)
                         Image(systemName: "line.3.horizontal").foregroundStyle(DipperTheme.secondary)
+                        Button { expanded = expanded == file.id ? nil : file.id } label: {
+                            Image(systemName: expanded == file.id ? "chevron.down" : "chevron.right")
+                        }.buttonStyle(.plain).accessibilityLabel("Toggle preview of \(file.name)")
                         PDFCover(file: file)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(file.name).font(.headline).lineLimit(1).help(file.name)
@@ -26,9 +30,12 @@ struct MergeView: View {
                             .disabled(index == model.files.count - 1).accessibilityLabel("Move \(file.name) down")
                         Button { model.remove(file.id) } label: { Image(systemName: "minus.circle") }
                             .accessibilityLabel("Remove \(file.name)")
-                    }.padding(12).toolSurface().contentShape(Rectangle())
+                    }.padding(.vertical, 8).contentShape(Rectangle())
                         .onDrag { dragged = file.id; return NSItemProvider(object: file.id.uuidString as NSString) }
                         .onDrop(of: [.text], delegate: MergeReorderDelegate(target: file.id, dragged: $dragged, model: model))
+                    if expanded == file.id {
+                        PDFPreviewView(data: file.data, caption: file.name)
+                    }
                 }
                 if model.files.count < 2 {
                     Label("Add at least two PDFs to merge.", systemImage: "info.circle")

@@ -4,7 +4,7 @@
 
 DipperPDF is a native, offline macOS app for everyday PDF work. Your documents stay on your Mac, and each tool saves a separate output file so your originals remain unchanged.
 
-It is built with Swift 6, SwiftUI, AppKit, PDFKit, and Quartz. DipperPDF requires **macOS 14 or later**, works on Apple silicon and Intel Macs, and has no accounts, subscriptions, or external PDF services. Release builds offer anonymous usage sharing that you can turn off in the app menu.
+It is built with Swift 6, SwiftUI, AppKit, PDFKit, and Quartz. DipperPDF requires **macOS 14 or later**, works on Apple silicon and Intel Macs, and has no accounts, subscriptions, or external PDF services. Release builds offer anonymous usage sharing that you can turn off in DipperPDF → Settings.
 
 ## Tools
 

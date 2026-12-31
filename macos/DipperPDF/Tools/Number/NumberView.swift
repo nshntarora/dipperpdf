@@ -8,10 +8,10 @@ struct NumberView: View {
         ToolWorkspace(tool: .number, model: model, canPrepare: model.canNumber && invalidFields.isEmpty, prepare: model.prepare) {
             if let file = model.files.first {
                 ToolSettingsSection(title: "Numbering", detail: "Numbers start at the first page in the range. Black numbers sit 24 points from the visible bottom edge and may overlap existing content. Other pages stay unchanged.") {
-                    ToolFieldRow(label: "Position") {
+                    VStack(alignment: .leading) { Text("Position")
                         Picker("Position", selection: binding(\.position)) {
                             ForEach(PageNumberPosition.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                        }.labelsHidden().accessibilityLabel("Position")
+                        }.pickerStyle(.segmented).labelsHidden().accessibilityLabel("Position")
                     }
                     PageRangeFields(count: file.pageCount, first: binding(\.firstPage), last: binding(\.lastPage))
                     ToolFieldRow(label: "Starting number") { ToolNumericField(label: "Starting number", value: binding(\.startingNumber)) { valid in
@@ -23,7 +23,7 @@ struct NumberView: View {
                         Label(PDFError.numberingSettings.localizedDescription, systemImage: "exclamationmark.triangle")
                             .font(.caption).foregroundStyle(DipperTheme.secondary)
                     }
-                }
+                }.onAppear { invalidFields.removeAll() }
             }
         }
     }
